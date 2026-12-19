@@ -1,0 +1,11 @@
+# Hasil build
+*.app/
+
+# Arsip hasil ekspor
+*.zip
+
+# Sisa clone (repo bersarang kosong)
+/washol-app/
+
+# macOS
+.DS_Store

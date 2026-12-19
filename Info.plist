@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>id.imangainer.WaktuSalat</string>
+<key>CFBundleName</key><string>Washol</string>
+<key>CFBundleDisplayName</key><string>Washol</string>
+<key>CFBundleIconFile</key><string>Washol.icns</string>
+<key>CFBundleExecutable</key><string>WaktuSalat</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSLocationUsageDescription</key><string>Lokasi dipakai untuk mengenali kota dan zona waktu melalui layanan Apple serta menghitung jadwal salat.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>Lokasi dipakai untuk mengenali kota dan zona waktu melalui layanan Apple serta menghitung jadwal salat.</string>
+</dict></plist>
