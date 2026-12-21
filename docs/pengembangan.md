@@ -13,7 +13,7 @@ Aplikasi menu bar untuk Mac Apple Silicon dengan macOS 14 atau lebih baru. Aplik
 
 Panel mengikuti tema Mac. Gunakan ⌘+ dan ⌘− untuk mengatur ukuran teks antara 100% dan 200%. Tekan ⌘0 untuk kembali ke ukuran awal. Gulir untuk melihat kontrol yang berada di bawah layar.
 
-Jadwal diperkirakan secara lokal dengan rumus dari `../Schedule.swift`. Waktu bisa berbeda dari masjid setempat. Pengingat memakai antrean macOS hingga 12 hari termasuk hari ini. Mode Fokus dan tidur perangkat dapat memengaruhi pengiriman. Bila dialog izin menutup panel, buka kembali dari menu bar.
+Jadwal diperkirakan secara lokal dengan [perhitungan Rust](../src-tauri/src/schedule.rs). Waktu bisa berbeda dari masjid setempat. Pengingat memakai antrean macOS hingga 12 hari termasuk hari ini. Mode Fokus dan tidur perangkat dapat memengaruhi pengiriman. Bila dialog izin menutup panel, buka kembali dari menu bar.
 
 Pilihan terakhir, termasuk koordinat dan zona waktu, disimpan di `~/Library/Application Support/id.imangainer.washol.tauri/settings.json`. Memilih kota manual mengganti lokasi terakhir di berkas ini.
 
@@ -27,12 +27,12 @@ Pada uji fisik MacBook Pro dengan macOS 15.3.1, nama salat dan jam adzan terliha
 
 ## Pengembangan
 
-Gunakan Node.js, Python 3.9 atau lebih baru, Rust stable dan Command Line Tools. Perintah berikut dijalankan dari `washol-tauri` di Mac.
+Gunakan Node.js, Python 3.9 atau lebih baru, Rust stable dan Command Line Tools. Perintah berikut dijalankan dari direktori utama proyek di Mac.
 
 ```sh
 export DEVELOPER_DIR=/Library/Developer/CommandLineTools
 npm ci
-python3 ../design-system/washol/test_design.py
+python3 design-system/washol/test_design.py
 npm run build
 cargo test --manifest-path src-tauri/Cargo.toml --release
 npm run mac
@@ -43,7 +43,7 @@ Gunakan `npm run tauri -- dev` untuk mengembangkan panel. Uji izin lewat paket a
 
 ### Migrasi Mac dari versi Swift
 
-Cadangkan kedua aplikasi dan pengaturan sebelum mengganti paket. Tutup aplikasi lama, jalankan versi pemeliharaan Swift dengan `--retire`, lalu periksa `--migration-status` untuk memastikan startup mati dan antrean kosong. Pasang paket Tauri di `~/Applications/Washol.app` dengan identitas tetap `id.imangainer.washol.tauri`. Pindahkan paket prototipe dari folder Applications. Pertahankan pilihan pengguna untuk startup dan pengingat. macOS mungkin meminta izin lokasi kembali setelah pembaruan bertanda tangan lokal.
+Cadangkan kedua aplikasi dan pengaturan sebelum mengganti paket. Tutup aplikasi lama, jalankan [versi pemeliharaan Swift](https://github.com/husain-bolt/washol-app/tree/legacy/swift) dengan `--retire`, lalu periksa `--migration-status` untuk memastikan startup mati dan antrean kosong. Pasang paket Tauri di `~/Applications/Washol.app` dengan identitas tetap `id.imangainer.washol.tauri`. Pindahkan paket prototipe dari folder Applications. Pertahankan pilihan pengguna untuk startup dan pengingat. macOS mungkin meminta izin lokasi kembali setelah pembaruan bertanda tangan lokal.
 
 Gunakan `"$HOME/Applications/Washol.app/Contents/MacOS/Washol" --login-status` untuk membaca status. Opsi `--enable-login` dan `--disable-login` mengubah pendaftaran. Opsi `--notification-status` memeriksa izin, jumlah permintaan, dan jumlah waktu unik. Untuk mengaktifkan pengingat saat memulai aplikasi yang sudah ditutup, gunakan `open "$HOME/Applications/Washol.app" --args --enable-alerts` secara terpisah dari mode uji.
 
@@ -66,7 +66,7 @@ Tekan Ctrl+C setelah `checks=done` untuk berhenti membaca log.
 
 ## Memperbarui desain
 
-Ubah tabel token di [MASTER.md](../design-system/washol/MASTER.md). Dari `washol-tauri`, jalankan `npm run design` untuk memperbarui [pratinjau](../design-system/washol/preview.html), `src/tokens.css`, dan `src-tauri/src/tokens.h` bersama-sama. Gunakan `npm run design:check` untuk memeriksa sinkronisasi, referensi CSS dan kontras kedua tema. Pemeriksaan ini otomatis berjalan sebelum `dev` dan `build`.
+Ubah tabel token di [MASTER.md](../design-system/washol/MASTER.md). Dari direktori utama proyek, jalankan `npm run design` untuk memperbarui [pratinjau](../design-system/washol/preview.html), `src/tokens.css`, dan `src-tauri/src/tokens.h` bersama-sama. Gunakan `npm run design:check` untuk memeriksa sinkronisasi, referensi CSS dan kontras kedua tema. Pemeriksaan ini otomatis berjalan sebelum `dev` dan `build`.
 
 ## Kriteria penerimaan
 

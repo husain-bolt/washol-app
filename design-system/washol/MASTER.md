@@ -11,7 +11,7 @@ Standar desain Washol untuk desktop dan mobile. Gunakan token, komponen, dan pol
 - **Interaksi mengikuti perangkat.** Pertahankan makna, urutan informasi, dan status di semua platform. Gunakan kontrol, navigasi, serta izin sistem yang familier pada perangkat pengguna.
 - **Status bisa dipahami semua orang.** Lengkapi warna dengan kata atau simbol bermakna. Sediakan jalur pemulihan saat lokasi, jadwal, atau izin belum tersedia.
 
-Washol menu bar untuk macOS menjadi acuan perilaku yang sudah berjalan dan panelnya memakai tema terang. Tauri di Mac mengikuti tema sistem. Flutter macOS dan Windows masih menampilkan identitas awal Washol. Tema gelap, pola jadwal Flutter, dan pola mobile dalam dokumen ini menjadi acuan pengembangan.
+Washol menggunakan Tauri 2. Panel macOS mengikuti tema sistem. Pola mobile menjadi acuan pengembangan.
 
 ## Fondasi
 
@@ -21,10 +21,10 @@ Simbol Fajar v2 mempertemukan matahari dan mushaf terbuka. Lima sinar mewakili l
 
 | Aset | Penggunaan |
 | --- | --- |
-| [Simbol hijau](../../Washol/Fajar-v2/Washol-Hijau.svg) | Logo di permukaan terang. Di panel, padukan dengan nama Washol dan sembunyikan pengulangan simbol dari pembaca layar. |
-| [Simbol putih](../../Washol/Fajar-v2/Washol-Putih.svg) | Logo di permukaan gelap dengan latar yang cukup kontras. |
-| [Ikon aplikasi PNG](../../Washol/Fajar-v2/Washol-Icon.png) dan [ICNS](../../Washol/Fajar-v2/Washol.icns) | Gunakan ICNS di macOS. Pakai sumber master untuk membuat ekspor sesuai mask dan bidang aman sistem target. |
-| [Template monokrom 18 pt](../../Washol/Fajar-v2/WasholTemplate.png) | Untuk ikon yang diwarnai oleh macOS. Gunakan varian 2× dan 3× sesuai skala. |
+| [Simbol hijau](../../assets/Fajar-v2/Washol-Hijau.svg) | Logo di permukaan terang. Di panel, padukan dengan nama Washol dan sembunyikan pengulangan simbol dari pembaca layar. |
+| [Simbol putih](../../assets/Fajar-v2/Washol-Putih.svg) | Logo di permukaan gelap dengan latar yang cukup kontras. |
+| [Ikon aplikasi PNG](../../assets/Fajar-v2/Washol-Icon.png) dan [ICNS](../../assets/Fajar-v2/Washol.icns) | Gunakan ICNS di macOS. Pakai sumber master untuk membuat ekspor sesuai mask dan bidang aman sistem target. |
+| [Template monokrom 18 pt](../../assets/Fajar-v2/WasholTemplate.png) | Untuk ikon yang diwarnai oleh macOS. Gunakan varian 2× dan 3× sesuai skala. |
 
 Gunakan satu keluarga ikon per permukaan. Ukuran visual umum 16 untuk baris dan 20–24 untuk aksi. Ikon salat di macOS menggunakan SF Symbols `sunrise.fill`, `sun.max.fill`, `sun.haze.fill`, `sunset.fill`, dan `moon.stars.fill`, sesuai urutan salat. Pada platform lain, pilih padanan dengan makna dan bobot visual serupa. Selalu sertakan nama salat dalam teks.
 
@@ -60,7 +60,7 @@ Pasangan isi yang dipakai adalah `on-brand / brand`, `on-brand-soft / brand-soft
 
 ### Tipografi
 
-Gunakan font sistem. Pakai rupa rounded sistem macOS untuk nama aplikasi dan hitung mundur bila tersedia. Gunakan angka tabular untuk jam dan durasi agar lebar angka tetap. Ukuran di tabel adalah acuan pada skala teks awal. Gunakan pt di Apple, sp pada teks Android, dan gaya teks setara yang mengikuti skala sistem pada Flutter. Untuk dokumentasi web, padankan skala dengan rem.
+Gunakan font sistem. Pakai rupa rounded sistem macOS untuk nama aplikasi dan hitung mundur bila tersedia. Gunakan angka tabular untuk jam dan durasi agar lebar angka tetap. Ukuran di tabel adalah acuan pada skala teks awal. Gunakan pt di Apple, sp pada teks Android, dan gaya teks setara yang mengikuti skala sistem pada desktop. Untuk dokumentasi web, padankan skala dengan rem.
 
 | Token | Desktop, ukuran dan tinggi baris | Mobile, ukuran dan tinggi baris | Bobot dan peran |
 | --- | --- | --- | --- |
@@ -162,15 +162,12 @@ Beri judul dengan nama salat, seperti “Waktu Asar”, lalu tulis konteks waktu
 
 | Target | Pemetaan desain dan implementasi |
 | --- | --- |
-| macOS SwiftUI + AppKit | Pusatkan tema pada aset warna dinamis atau pemetaan token bersama SwiftUI dan AppKit. Gunakan `Button`, `Toggle`, peran aksesibilitas, dan font sistem dengan digit tabular. Tampilkan panel dari `NSStatusItem`, dukung klik di luar, Escape, dan pintasan ⌘M. Pertahankan tipe interaksi kedua permukaan Touch Bar bila tersedia. |
 | Tauri 2 di Mac | Gunakan token hasil generator untuk panel React dan gambar native AppKit. Render SF Symbols dari sistem dengan warna teks saat ini. Badge memakai angka tabular dan nama aksi untuk VoiceOver. |
 | Tauri 2 di Windows | Sediakan ikon Lucide yang setara dan status lewat tooltip tray. Validasi pada Windows sebelum rilis. |
-| Flutter desktop macOS dan Windows | Pusatkan warna umum pada `ThemeData` dan `ColorScheme`. Petakan peran khusus Washol melalui `ThemeExtension`. Gunakan `LayoutBuilder` untuk lebar yang tersedia, `FocusTraversalGroup` untuk alur fokus, dan `Semantics` untuk kontrol serta status khusus. Ikuti bilah jendela dan aksi standar sistem. |
 | iOS dan iPadOS | Gunakan gaya teks yang mengikuti Dynamic Type, area aman, kontrol sistem, dan target sentuh minimal 44 × 44 pt menurut standar Washol. Beri jalur kembali standar dan uji dengan VoiceOver serta orientasi berbeda. |
 | Android | Gunakan skala font sistem, inset bilah sistem, kontrol Material yang setara, dan target sentuh minimal 48 × 48 dp. Pertahankan aksi Kembali sistem dan uji urutan baca dengan TalkBack. |
 | HTML dokumentasi | Terapkan token lewat properti kustom CSS setempat dengan tema sistem, ukuran teks relatif, heading berurutan, navigasi keyboard, dan tampilan reflow. |
 
-Rujukan implementasi adaptif dan aksesibilitas Flutter. [Flutter — Adaptive and responsive design](https://docs.flutter.dev/ui/adaptive-responsive), [Flutter — Accessibility](https://docs.flutter.dev/ui/accessibility)
 
 ### Panel Tauri
 
@@ -197,9 +194,9 @@ Gunakan tombol lonceng sebagai sakelar. Jika izin diblokir, pertahankan jadwal d
 
 ### Sinkronisasi Tauri sejak 1.1.0
 
-Tabel warna, tipografi desktop, dan ukuran di dokumen ini menjadi sumber token. Pertahankan nama dan format nilai tabel. Jalankan `npm run design` dari `washol-tauri` untuk menghasilkan [tema CSS](../../washol-tauri/src/tokens.css), [konstanta AppKit](../../washol-tauri/src-tauri/src/tokens.h), dan [pratinjau](preview.html). Jangan menyunting berkas hasil generator secara manual. Perintah `npm run design:check` memeriksa hasil, referensi CSS, dan kontras. Pemeriksaan yang sama berjalan sebelum build.
+Tabel warna, tipografi desktop, dan ukuran di dokumen ini menjadi sumber token. Pertahankan nama dan format nilai tabel. Jalankan `npm run design` dari direktori utama proyek untuk menghasilkan [tema CSS](../../src/tokens.css), [konstanta AppKit](../../src-tauri/src/tokens.h), dan [pratinjau](preview.html). Jangan menyunting berkas hasil generator secara manual. Perintah `npm run design:check` memeriksa hasil, referensi CSS, dan kontras. Pemeriksaan yang sama berjalan sebelum build.
 
-Ukuran teks dan tinggi baris desktop dipetakan ke rem dan rasio. Ukuran geometris memakai piksel logis pada WebView dan pt di AppKit. Konsumen versi 1.0 tetap dapat memakai token sebelumnya. Aplikasi Swift dan Flutter terpisah dari generator Tauri.
+Ukuran teks dan tinggi baris desktop dipetakan ke rem dan rasio. Ukuran geometris memakai piksel logis pada WebView dan pt di AppKit. Konsumen versi 1.0 tetap dapat memakai token sebelumnya.
 
 ### Alur perubahan
 
@@ -226,8 +223,8 @@ Ukuran teks dan tinggi baris desktop dipetakan ke rem dan rasio. Ukuran geometri
 ### Acuan repositori
 
 - [Panduan produk dan build macOS](../../README.md)
-- [Panel, lokasi, dan notifikasi native](../../App.swift)
-- [Indikator menu bar dan Touch Bar](../../Indicators.swift)
-- [Jadwal, format waktu, dan simbol salat](../../Schedule.swift)
-- [Aset Fajar v2](../../Washol/Fajar-v2/)
-- [Panel dan pengembangan Tauri](../../washol-tauri/README.md)
+- [Lokasi dan notifikasi macOS](../../src-tauri/src/mac.m)
+- [Panel AppKit](../../src-tauri/src/panel.m)
+- [Perhitungan jadwal salat](../../src-tauri/src/schedule.rs)
+- [Aset Fajar v2](../../assets/Fajar-v2/)
+- [Panel dan pengembangan Tauri](../../docs/pengembangan.md)

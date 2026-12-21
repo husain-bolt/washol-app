@@ -18,7 +18,7 @@ class DesignTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         self.design = root / "design-system/washol"
-        self.app = root / "washol-tauri"
+        self.app = root
         self.design.mkdir(parents=True)
         (self.app / "src").mkdir(parents=True)
         (self.app / "src-tauri/src").mkdir(parents=True)
@@ -26,7 +26,7 @@ class DesignTests(unittest.TestCase):
             shutil.copyfile(HERE / name, self.design / name)
         self.master = self.design / "MASTER.md"
         self.styles = self.app / "src/style.css"
-        shutil.copyfile(HERE.parents[1] / "washol-tauri/src/style.css", self.styles)
+        shutil.copyfile(HERE.parents[1] / "src/style.css", self.styles)
 
     def generate(self, *args, success=True):
         result = subprocess.run(

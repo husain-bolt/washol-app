@@ -9,3 +9,14 @@
 
 # macOS
 .DS_Store
+
+# Tauri
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Konfigurasi dan paket agen lokal
+/.codex/
+/AGENTS.md
+/washol-agents-for-orca/

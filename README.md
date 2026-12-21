@@ -1,6 +1,6 @@
 # Washol
 
-Versi utama menggunakan [Tauri 2](washol-tauri/README.md). Kode Swift di direktori ini dipertahankan untuk referensi dan migrasi.
+Washol menggunakan Tauri 2. Kode versi Swift dan alat migrasinya tersedia di [arsip Swift](https://github.com/husain-bolt/washol-app/tree/legacy/swift).
 
 Cari **Washol** di Launchpad atau buka **~/Applications/Washol.app** di Mac Apple Silicon dengan macOS 14 atau lebih baru. Izinkan Lokasi dan Notifikasi. Jika panel tertutup saat izin muncul, klik Washol di menu bar. Menu bar menampilkan hitung mundur hijau dengan teks putih. Saat Washol aktif, Touch Bar menampilkan hitung mundur dan jam adzan berikutnya.
 
@@ -28,4 +28,11 @@ Notifikasi lokal dijadwalkan untuk hari ini dan hingga 11 hari berikutnya. Meski
 
 ## Build
 
-Dari `washol-tauri`, jalankan `npm run mac:local` untuk paket lokal dengan Control Strip atau `npm run mac` untuk paket standar. Lihat [panduan build dan migrasi](washol-tauri/README.md). Perintah `bash build.sh` hanya membangun versi Swift lama. Jangan menimpa paket Tauri dengan hasil build Swift.
+Jalankan perintah berikut dari direktori utama proyek di Mac.
+
+```sh
+npm ci
+npm run mac
+```
+
+Gunakan `npm run mac:local` untuk paket lokal dengan Control Strip. Lihat [panduan build, pengujian, dan migrasi](docs/pengembangan.md).

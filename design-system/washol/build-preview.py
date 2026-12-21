@@ -265,7 +265,7 @@ def build():
         )
     if not tokens or not contents:
         raise ValueError("Master harus berisi bagian H2 dan tabel token warna.")
-    app = HERE.parents[1] / "washol-tauri"
+    app = HERE.parents[1]
     values = dimensions(markdown)
     verify_contrast(tokens)
     theme = render_theme(tokens) + "\n" + render_sizes(values)
@@ -305,7 +305,7 @@ def main():
             else:
                 output.write_text(content, encoding="utf-8")
     if stale:
-        sys.exit(", ".join(stale) + " belum sinkron. Jalankan npm run design dari washol-tauri.")
+        sys.exit(", ".join(stale) + " belum sinkron. Jalankan npm run design dari direktori utama proyek.")
     print("Pratinjau, token Tauri dan kontras sesuai MASTER.md.")
 
 
