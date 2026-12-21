@@ -3496,11 +3496,13 @@ dependencies = [
  "cc",
  "chrono",
  "chrono-tz",
+ "iana-time-zone",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-positioner",
+ "windows",
 ]
 
 [[package]]

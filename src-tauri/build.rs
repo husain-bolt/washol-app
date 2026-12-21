@@ -1,4 +1,14 @@
 fn main() {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        println!("cargo:rerun-if-changed=src/indicator.c");
+        println!("cargo:rerun-if-changed=src/tokens.h");
+        cc::Build::new()
+            .file("src/indicator.c")
+            .compile("washol_indicator");
+        for library in ["user32", "gdi32", "shell32"] {
+            println!("cargo:rustc-link-lib={library}");
+        }
+    }
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         println!("cargo:rerun-if-changed=src/mac.m");
         println!("cargo:rerun-if-changed=src/tokens.h");

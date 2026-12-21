@@ -43,6 +43,15 @@ struct Shared {
 }
 
 static WAKE: AtomicBool = AtomicBool::new(false);
+#[cfg(windows)]
+static LOCATION_PROMPT: AtomicBool = AtomicBool::new(false);
+
+#[cfg(windows)]
+#[no_mangle]
+extern "C" fn washol_refresh_location() {
+    WAKE.store(true, Ordering::Release);
+}
+
 #[cfg(target_os = "macos")]
 extern "C" fn on_wake() {
     WAKE.store(true, Ordering::Release);
@@ -117,9 +126,9 @@ fn symbols() -> Vec<String> {
 
 #[tauri::command]
 fn open_settings(location: bool) -> bool {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     return native::settings(location);
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         let _ = location;
         false
@@ -146,7 +155,8 @@ fn snapshot(state: State<Shared>) -> serde_json::Value {
     serde_json::json!({
         "city":m.settings.place.name, "automatic":m.settings.place.automatic,
         "zone":m.settings.place.zone, "alerts":m.settings.alerts,
-        "mac":cfg!(target_os="macos"), "today":m.today, "now":now,
+        "mac":cfg!(target_os="macos"), "windows":cfg!(windows),
+        "today":m.today, "now":now,
         "next":prayer,"warning":m.warning,
         "locationError": location_error,
         "cities":CITIES.iter().map(|c|c.0).collect::<Vec<_>>()
@@ -233,9 +243,18 @@ fn refresh_if_due(app: &AppHandle, state: &Shared) {
 
 #[tauri::command]
 async fn change(app: AppHandle, action: String, index: Option<usize>) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || update(&app.state::<Shared>(), &action, index))
-        .await
-        .map_err(|_| "Gagal memperbarui jadwal.")?
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(windows)]
+        if action == "locate" {
+            LOCATION_PROMPT.store(true, Ordering::Release);
+            let access = native::request_access(&app);
+            LOCATION_PROMPT.store(false, Ordering::Release);
+            access?;
+        }
+        update(&app.state::<Shared>(), &action, index)
+    })
+    .await
+    .map_err(|_| "Gagal memperbarui jadwal.")?
 }
 
 #[tauri::command]
@@ -268,7 +287,7 @@ fn toggle(window: &WebviewWindow) {
 
 fn tick(app: &AppHandle) -> (String, Option<Prayer>) {
     let state = app.state::<Shared>();
-    if cfg!(target_os = "macos") && !state.checking.load(Ordering::Acquire) {
+    if cfg!(any(target_os = "macos", windows)) && !state.checking.load(Ordering::Acquire) {
         refresh_if_due(app, &state);
     }
     let now = Utc::now();
@@ -407,6 +426,8 @@ fn main() {
                     let (title, _prayer) = tick(&handle);
                     #[cfg(target_os = "macos")]
                     native::badge(&tray, title, _prayer.as_ref());
+                    #[cfg(windows)]
+                    native::badge(&handle, &title);
                     #[cfg(not(target_os = "macos"))]
                     let _ = tray.set_tooltip(Some(&title));
                     if panel.is_visible().unwrap_or(false) {
@@ -420,6 +441,10 @@ fn main() {
         })
         .on_window_event(|window, event| match event {
             WindowEvent::Focused(false) if window.is_visible().unwrap_or(false) => {
+                #[cfg(windows)]
+                if LOCATION_PROMPT.load(Ordering::Acquire) {
+                    return;
+                }
                 *window.state::<Shared>().blur.lock().unwrap() = Some(Instant::now());
                 let _ = window.hide();
             }

@@ -94,7 +94,16 @@ Dengan toolchain Windows x64 dan konfigurasi Cargo standar, installer `*-setup.e
 - **Given** panel disembunyikan, **When** ikon Washol di system tray diklik, **Then** panel terbuka kembali dan tooltip ikon menunjukkan hitung mundur terkini.
 - **Given** pengguna memilih Jayapura dan menjalankan ulang Washol, **When** jadwal dimuat, **Then** pilihan Jayapura tersimpan dan jadwal mengikuti zona waktunya.
 
-Alur installer dan system tray masih perlu diuji di Windows. Lokasi otomatis, pengingat salat, dan buka saat masuk masih memakai integrasi macOS.
+### Lokasi dan hitung mundur di Windows 11
+
+Klik nama kota dan pilih **Gunakan lokasi laptop**. Washol menghitung jadwal dari koordinat layanan lokasi Windows dan zona waktu laptop. Periksa zona waktu di **Pengaturan → Waktu & bahasa → Tanggal & waktu** saat bepergian. Pilihan kota manual memakai zona kota dan menghentikan pembaruan lokasi.
+
+- **Given** izin lokasi tersedia, **When** pengguna memilih lokasi laptop, **Then** panel menampilkan mode otomatis, zona waktu Windows, dan jadwal untuk koordinat laptop. Buka ulang Washol untuk memeriksa pilihan tersimpan.
+- **Given** akses lokasi ditolak, **When** pengguna meminta lokasi, **Then** jadwal sebelumnya tetap tersedia, pengguna bisa membuka pengaturan lokasi Windows atau memilih kota manual.
+- **Given** panel disembunyikan, **When** pengguna bekerja di aplikasi lain, **Then** indikator hijau di atas taskbar layar utama menampilkan nama salat dan hitung mundur setiap detik. Klik di area indikator diteruskan ke aplikasi di bawahnya.
+- **Given** pengguna memilih kota lain, **When** hitung mundur diperbarui, **Then** indikator dan panel mengikuti jadwal baru yang sama, termasuk Subuh besok setelah Isya.
+
+Pengingat salat dan buka saat masuk masih memakai integrasi macOS.
 
 ## Memperbarui desain
 

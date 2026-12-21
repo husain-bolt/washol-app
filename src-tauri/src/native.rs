@@ -152,7 +152,12 @@ mod apple {
 }
 #[cfg(target_os = "macos")]
 pub use apple::*;
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+#[path = "windows.rs"]
+mod desktop;
+#[cfg(windows)]
+pub use desktop::*;
+#[cfg(not(any(target_os = "macos", windows)))]
 pub fn locate(_: bool) -> Result<Place, String> {
     Err("Pilih kota secara manual.".into())
 }

@@ -8,7 +8,7 @@ import './style.css'
 
 type Prayer = { name: string; time: string; at: number }
 type Snapshot = {
-  city: string; zone: string; automatic: boolean; mac: boolean; alerts: boolean
+  city: string; zone: string; automatic: boolean; mac: boolean; windows: boolean; alerts: boolean
   cities: string[]; now: number; today: Prayer[]; next: Prayer | null; warning?: string
   locationError?: string
 }
@@ -185,7 +185,9 @@ function App() {
   }
   async function settings(location: boolean) {
     const ok = await invoke<boolean>('open_settings', { location }).catch(() => false)
-    if (!ok) setError({source: 'other', message: 'Buka Pengaturan Sistem lalu periksa izin Washol.'})
+    if (!ok) setError({source: 'other', message: data?.windows
+      ? 'Buka Pengaturan Windows → Privasi & keamanan → Lokasi.'
+      : 'Buka Pengaturan Sistem lalu periksa izin Washol.'})
   }
   if (!data) return <main role="status">{readFailed ? 'Jadwal belum tersedia.' : 'Menyiapkan Washol…'}
     {readFailed && <button onClick={refresh}>Coba lagi</button>}</main>
@@ -206,7 +208,7 @@ function App() {
     data.warning === 'alerts-denied' ? '' : data.warning
   const recovery = notice && <div className="note error" role="alert">
     <p>{notice}{last && ' Jadwal memakai lokasi terakhir.'}</p>
-    {denied && <button onClick={() => settings(true)}>Buka pengaturan lokasi</button>}
+    {(denied || (data.windows && locationFailed)) && <button onClick={() => settings(true)}>Buka pengaturan lokasi</button>}
     {locationFailed && !choosing && <button onClick={choose}>Perbarui lokasi</button>}
     {error?.source === 'other' && <button onClick={() => setError(undefined)}>Tutup pesan</button>}
     {!error && !locationFailed && readFailed && <button onClick={refresh}>Coba lagi</button>}
@@ -233,7 +235,7 @@ function App() {
         aria-haspopup="dialog" onClick={choose}>
         <Icon name="location" />
         <span>{data.city}{last ? ' (terakhir)' : ''}
-          <small>{data.automatic ? 'Lokasi otomatis' : 'Pilihan manual'}</small>
+          <small>{data.automatic ? (data.windows ? 'Otomatis · ' + data.zone : 'Lokasi otomatis') : 'Pilihan manual'}</small>
         </span>
         <Icon name="expand" />
       </button>
@@ -252,11 +254,13 @@ function App() {
         <h2 id="location-title">Lokasi jadwal</h2>
         <button className="icon-only" aria-label="Tutup pilihan lokasi" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
       </div>
-      {data.mac && <>
+      {(data.mac || data.windows) && <>
         <button className="primary" disabled={!!busy} onClick={() => change('locate')}>
-          <Icon name="locate" />{busy === 'locate' ? 'Mencari lokasi…' : 'Gunakan lokasi Mac'}
+          <Icon name="locate" />{busy === 'locate' ? 'Mencari lokasi…' : data.windows ? 'Gunakan lokasi laptop' : 'Gunakan lokasi Mac'}
         </button>
-        <p>Washol memperbarui lokasi saat dibuka, setiap 30 menit, dan saat Mac bangun. Koordinat terakhir disimpan di Mac. Pilih kota untuk menghentikan pembaruan otomatis.</p>
+        {data.windows
+          ? <p>Washol memakai zona waktu Windows dan menyimpan koordinat terakhir di laptop. Lokasi diperbarui saat dibuka, setiap 30 menit, dan saat laptop bangun. Pilih kota untuk menghentikannya.</p>
+          : <p>Washol memperbarui lokasi saat dibuka, setiap 30 menit, dan saat Mac bangun. Koordinat terakhir disimpan di Mac. Pilih kota untuk menghentikan pembaruan otomatis.</p>}
       </>}
       <label className="search"><Icon name="search" /><input ref={search} type="search" aria-label="Cari kota"
         placeholder="Cari kota" value={query} onChange={e => setQuery(e.target.value)} /></label>

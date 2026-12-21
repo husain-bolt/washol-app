@@ -41,6 +41,9 @@ jobs:
       - name: Jalankan tes Rust di Windows x64
         run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
+      - name: Uji indikator saat panel disembunyikan
+        run: ./scripts/check-windows.ps1
+
       - name: Unggah installer
         uses: actions/upload-artifact@v7
         with:
