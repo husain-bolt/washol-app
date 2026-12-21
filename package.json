@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "mac": "tauri build --bundles app",
     "mac:local": "tauri build --bundles app --features mac-local",
+    "win": "tauri build --bundles nsis",
     "postmac": "python3 scripts/check-mac.py",
     "postmac:local": "python3 scripts/check-mac.py --local",
     "design": "node scripts/design.mjs",

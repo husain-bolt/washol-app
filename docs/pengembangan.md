@@ -39,7 +39,7 @@ npm run mac
 open "src-tauri/target/release/bundle/macos/Washol.app"
 ```
 
-Gunakan `npm run tauri -- dev` untuk mengembangkan panel. Uji izin lewat paket aplikasi. Kedua varian Mac menyertakan [hak akses lokasi](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.personal-information.location) dari `src-tauri/Entitlements.plist` serta penjelasan izin dari `Info.plist`. Tanda tangan ad hoc hanya untuk uji lokal. Windows belum diuji. Lokasi perangkat dan notifikasi baru diimplementasikan untuk macOS.
+Gunakan `npm run tauri -- dev` untuk mengembangkan panel. Uji izin lewat paket aplikasi. Kedua varian Mac menyertakan [hak akses lokasi](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.personal-information.location) dari `src-tauri/Entitlements.plist` serta penjelasan izin dari `Info.plist`. Tanda tangan ad hoc hanya untuk uji lokal.
 
 ### Migrasi Mac dari versi Swift
 
@@ -63,6 +63,38 @@ Tekan Ctrl+C setelah `checks=done` untuk berhenti membaca log.
 - **Given** akses lokasi diizinkan, **When** pemeriksaan satu kali selesai, **Then** penanda kota dan zona bernilai benar dan terdapat lima jadwal hari ini serta besok. Pemeriksaan tidak menyimpan hasil lokasi. Untuk memakai lokasi tersebut pada jadwal, pilih **Gunakan lokasi Mac** di panel.
 - **Given** izin notifikasi tersedia, **When** macOS menerima satu permintaan uji, **Then** periksa hasil pengiriman sekitar 11 detik kemudian. `accepted` menandai penerimaan antrean. `foreground=1` menandai panggilan sistem saat aplikasi aktif dan `in-center=yes` menandai notifikasi ada di Pusat Pemberitahuan. Periksa banner dan suara secara terpisah.
 - **Given** izin ditolak atau layanan tidak menjawab, **When** uji berakhir, **Then** pilihan jadwal dan sakelar pengingat tetap sama. Periksa izin Washol di Pengaturan Sistem sebelum mengulang.
+
+## Build uji Windows
+
+Target build uji adalah Windows 11 x64.
+
+### GitHub Actions
+
+Push yang mengubah file workflow di `main` memulai build otomatis. Untuk memulai build manual, buka **Actions → Build Windows x64 → Run workflow** dan pilih branch yang akan dibangun. Saat job sukses, unduh **Washol-Windows-x64** dari bagian **Artifacts** dan ekstrak `*-setup.exe` untuk diuji di Windows 11 x64.
+
+- **Given** workflow tersedia di GitHub, **When** dijalankan manual dan build serta tes lulus, **Then** artefak `Washol-Windows-x64` berisi installer NSIS `*-setup.exe`.
+- **Given** build gagal atau installer tidak ditemukan, **When** job selesai, **Then** GitHub Actions menandai job gagal.
+
+### Build lokal
+
+Untuk membangun di Windows, siapkan Git, Node.js 24 LTS, Python 3.9 atau lebih baru yang dapat dijalankan lewat `py -3`, dan Rust stable MSVC melalui Rustup. Pasang Microsoft C++ Build Tools dengan workload **Desktop development with C++** dan pastikan WebView2 Runtime tersedia. [Prasyarat Windows untuk Tauri](https://v2.tauri.app/start/prerequisites/#windows).
+
+Jalankan dari direktori utama proyek di PowerShell.
+
+```powershell
+npm ci
+py -3 design-system/washol/test_design.py
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+npm run win
+```
+
+Dengan toolchain Windows x64 dan konfigurasi Cargo standar, installer `*-setup.exe` dibuat di `src-tauri/target/release/bundle/nsis/`. Jalankan `npm run tauri -- dev` untuk menguji perubahan tanpa membuat installer. [Panduan installer Windows Tauri](https://v2.tauri.app/distribute/windows-installer/).
+
+- **Given** Washol baru dipasang, **When** aplikasi dibuka, **Then** panel menampilkan lima jadwal Jakarta dan hitung mundur.
+- **Given** panel disembunyikan, **When** ikon Washol di system tray diklik, **Then** panel terbuka kembali dan tooltip ikon menunjukkan hitung mundur terkini.
+- **Given** pengguna memilih Jayapura dan menjalankan ulang Washol, **When** jadwal dimuat, **Then** pilihan Jayapura tersimpan dan jadwal mengikuti zona waktunya.
+
+Alur installer dan system tray masih perlu diuji di Windows. Lokasi otomatis, pengingat salat, dan buka saat masuk masih memakai integrasi macOS.
 
 ## Memperbarui desain
 
