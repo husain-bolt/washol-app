@@ -1,25 +1,31 @@
 # Washol
 
-Cari **Washol** di Launchpad atau buka **~/Applications/Washol.app** di Mac Apple Silicon dengan macOS 14 atau lebih baru. Izinkan Lokasi dan Notifikasi. Jika panel tertutup saat izin muncul, klik Washol di menu bar. Menu bar menampilkan hitung mundur hijau dengan teks putih. Saat Washol aktif, Touch Bar menampilkan hitung mundur dan jam azan berikutnya.
+Versi utama menggunakan [Tauri 2](washol-tauri/README.md). Kode Swift di direktori ini dipertahankan untuk referensi dan migrasi.
 
-Untuk melihat nama salat dan jam azan saat memakai aplikasi lain, pilih Pengaturan Sistem → Papan Ketik → Pengaturan Touch Bar → App Controls dan aktifkan Show Control Strip. Ketuk indikator hijau untuk membuka widget. Washol memakai API privat macOS untuk Control Strip. Ketersediaannya bergantung pada versi macOS dan mode Touch Bar. Indikator tidak tampil saat Washol ditutup, saat Control Strip tersembunyi, atau ketika tombol fungsi mengambil alih Touch Bar.
+Cari **Washol** di Launchpad atau buka **~/Applications/Washol.app** di Mac Apple Silicon dengan macOS 14 atau lebih baru. Izinkan Lokasi dan Notifikasi. Jika panel tertutup saat izin muncul, klik Washol di menu bar. Menu bar menampilkan hitung mundur hijau dengan teks putih. Saat Washol aktif, Touch Bar menampilkan hitung mundur dan jam adzan berikutnya.
 
-Klik tanda minus, tekan ⌘M atau klik di luar panel untuk kembali ke menu bar. Klik nama kota di kiri bawah untuk memperbarui posisi. Jika izin lokasi ditolak, buka Pengaturan Sistem → Privasi & Keamanan → Layanan Lokasi. Wi-Fi perlu aktif agar Mac dapat menentukan lokasinya.
+Untuk melihat nama salat dan jam adzan saat memakai aplikasi lain, pilih Pengaturan Sistem → Papan Ketik → Pengaturan Touch Bar → App Controls dan aktifkan Show Control Strip. Ketuk indikator hijau untuk membuka widget. Build lokal memakai API privat macOS untuk Control Strip. Build standar hanya menyediakan App Controls. Ketersediaannya bergantung pada versi macOS dan mode Touch Bar. Indikator tidak tampil saat Washol ditutup, saat Control Strip tersembunyi, atau ketika tombol fungsi mengambil alih Touch Bar.
+
+Klik tanda minus, tekan ⌘M atau klik di luar panel untuk kembali ke menu bar. Klik nama kota di kiri bawah untuk memilih **Gunakan lokasi Mac** atau kota manual. Jika izin lokasi ditolak, buka Pengaturan Sistem → Privasi & Keamanan → Layanan Lokasi. Wi-Fi perlu aktif agar Mac dapat menentukan lokasinya.
 
 ## Buka saat masuk
 
-Washol bisa dibuka otomatis setelah kamu masuk ke akun Mac. Kelola lewat Pengaturan Sistem → Umum → Item Masuk & Ekstensi → Buka Saat Masuk. Jika kamu memilih Keluar, aplikasi tetap tertutup sampai dibuka manual atau kamu masuk kembali.
+Aktifkan **Buka saat masuk ke Mac** melalui ikon roda gigi di panel. Kelola lewat Pengaturan Sistem → Umum → Item Masuk & Ekstensi → Buka Saat Masuk. Jika kamu memilih Keluar, aplikasi tetap tertutup sampai dibuka manual atau kamu masuk kembali.
 
-Untuk mengaktifkan untuk aplikasi terpasang, jalankan `"$HOME/Applications/Washol.app/Contents/MacOS/WaktuSalat" --enable-login`. Gunakan `--login-status` untuk memeriksa status tanpa mengubahnya.
+Untuk mengaktifkannya lewat Terminal, jalankan `"$HOME/Applications/Washol.app/Contents/MacOS/Washol" --enable-login`. Gunakan `--login-status` untuk memeriksa status tanpa mengubahnya.
 
 ## Cara kerja
 
-Core Location memperbarui posisi saat aplikasi dibuka, setiap 30 menit dan setelah Mac bangun. Aplikasi menghitung waktu langsung di perangkat. Tidak ada panggilan API jadwal. Layanan Apple mencocokkan koordinat dengan nama kota, negara, dan zona waktu. Jika kota tidak tersedia, widget menampilkan wilayah terdekat yang diketahui. Jika pencarian gagal, aplikasi mencoba lagi setelah dua menit. Jadwal dan notifikasi menggunakan zona waktu Mac sampai zona waktu lokasi tersedia.
+Dalam mode otomatis, Core Location memperbarui posisi saat Washol dibuka, setiap 30 menit, setelah Mac bangun dan saat zona waktu sistem berubah. Layanan Apple mencari kota dan zona waktu. Washol menghitung jadwal di perangkat dan memakai zona waktu lokasi. Jika pencarian sementara gagal, lokasi terakhir tetap dipakai dan aplikasi mencoba lagi setelah dua menit. Memilih kota manual menghentikan pembaruan lokasi otomatis.
 
 Jadwal perkiraan menggunakan ketinggian Matahari −20° untuk Subuh, −1° untuk Magrib dan −18° untuk Isya. Asar memakai faktor bayangan satu. Waktu dibulatkan ke atas ke menit berikutnya lalu ditambah dua menit. Acuan sudut berasal dari [99 Tanya Jawab Masalah Hisab Rukyat, Kemenag](https://simbi.kemenag.go.id/eliterasi/storage/perpustakaan/slims/repository/a5f2ab57a51eee8abdc3f1466819dbfe.pdf#page=65). Jadwal bisa berbeda dari masjid setempat. Wilayah lintang tinggi tanpa waktu senja yang sesuai belum didukung.
 
 Notifikasi lokal dijadwalkan untuk hari ini dan hingga 11 hari berikutnya. Meski memilih Keluar, notifikasi yang sudah terjadwal bisa tetap muncul. Buka kembali aplikasi untuk memperbarui jadwal. Mode Fokus dan kondisi tidur Mac dapat menunda pemberitahuan.
 
+## Design system
+
+[Buka dokumentasi visual](design-system/washol/preview.html) di browser untuk melihat contoh komponen dan membandingkan tema terang dan gelap. [Baca spesifikasi Markdown](design-system/washol/MASTER.md) untuk menerapkan standar Washol pada desktop dan mobile.
+
 ## Build
 
-Jalankan `bash build.sh` dengan Command Line Tools Swift 6.1.2. Aplikasi menggunakan tanda tangan lokal ad hoc.
+Dari `washol-tauri`, jalankan `npm run mac:local` untuk paket lokal dengan Control Strip atau `npm run mac` untuk paket standar. Lihat [panduan build dan migrasi](washol-tauri/README.md). Perintah `bash build.sh` hanya membangun versi Swift lama. Jangan menimpa paket Tauri dengan hasil build Swift.

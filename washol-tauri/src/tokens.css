@@ -1,0 +1,55 @@
+/* Dibuat dari MASTER.md dengan build-preview.py. */
+:root { color-scheme: light; --canvas: #FCFAF2; --surface: #FFFFFF; --text: #1D2C23; --wordmark: #214A33; --schedule: #1D2C23; --muted: #526357; --border: #D6DFC9; --outline: #6A7D6E; --brand: #214A33; --on-brand: #FCFAF2; --brand-soft: #DEEBCC; --on-brand-soft: #214A33; --focus: #1F642D; --warning: #8A4D12; --on-warning: #FFFFFF; --warning-soft: #FCEBD5; --danger: #A22939; --on-danger: #FFFFFF; --danger-soft: #FCE8E8; --indicator: #176E42; --on-indicator: #FFFFFF; }
+    :root[data-theme=dark] { color-scheme: dark; --canvas: #101B15; --surface: #17261D; --text: #F5F3E8; --wordmark: #FFFFFF; --schedule: #FFFFFF; --muted: #B0BFB2; --border: #37483E; --outline: #7D9786; --brand: #BDE0AF; --on-brand: #143220; --brand-soft: #263F30; --on-brand-soft: #D6ECD2; --focus: #C5E995; --warning: #FFCB84; --on-warning: #3B250C; --warning-soft: #432F18; --danger: #FFAEB1; --on-danger: #41171A; --danger-soft: #402528; --indicator: #176E42; --on-indicator: #FFFFFF; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme=light]) { color-scheme: dark; --canvas: #101B15; --surface: #17261D; --text: #F5F3E8; --wordmark: #FFFFFF; --schedule: #FFFFFF; --muted: #B0BFB2; --border: #37483E; --outline: #7D9786; --brand: #BDE0AF; --on-brand: #143220; --brand-soft: #263F30; --on-brand-soft: #D6ECD2; --focus: #C5E995; --warning: #FFCB84; --on-warning: #3B250C; --warning-soft: #432F18; --danger: #FFAEB1; --on-danger: #41171A; --danger-soft: #402528; --indicator: #176E42; --on-indicator: #FFFFFF; }
+    }
+:root {
+  --type-countdown: 2.75rem;
+  --type-countdown-line: 1.18182;
+  --type-countdown-weight: 500;
+  --type-title: 1.25rem;
+  --type-title-line: 1.3;
+  --type-title-weight: 700;
+  --type-section: 1rem;
+  --type-section-line: 1.375;
+  --type-section-weight: 600;
+  --type-body: 0.875rem;
+  --type-body-line: 1.42857;
+  --type-body-weight: 400;
+  --type-label: 0.8125rem;
+  --type-label-line: 1.38462;
+  --type-label-weight: 600;
+  --type-caption: 0.75rem;
+  --type-caption-line: 1.33333;
+  --type-caption-weight: 400;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-small: 6px;
+  --radius-medium: 12px;
+  --radius-large: 20px;
+  --radius-panel: 24px;
+  --border-hairline: 1px;
+  --border-focus: 2px;
+  --panel-width: 334px;
+  --panel-height: 522px;
+  --indicator-height: 20px;
+  --indicator-padding: 9px;
+  --icon-row: 16px;
+  --icon-action: 20px;
+  --icon-logo: 30px;
+  --control-minimum: 28px;
+  --control-height: 32px;
+  --row-height: 40px;
+  --feedback-hover: 8%;
+  --feedback-press: 14%;
+  --motion-feedback: 100ms;
+  --motion-reveal: 160ms;
+  --motion-panel: 220ms;
+}

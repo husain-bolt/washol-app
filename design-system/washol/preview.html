@@ -1,0 +1,351 @@
+<!doctype html>
+<!-- Dibuat dari MASTER.md dengan build-preview.py. -->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Standar desain Washol untuk desktop dan mobile, dari token dan komponen hingga aksesibilitas.">
+  <title>Design System Washol</title>
+  <style>
+    :root { color-scheme: light; --canvas: #FCFAF2; --surface: #FFFFFF; --text: #1D2C23; --wordmark: #214A33; --schedule: #1D2C23; --muted: #526357; --border: #D6DFC9; --outline: #6A7D6E; --brand: #214A33; --on-brand: #FCFAF2; --brand-soft: #DEEBCC; --on-brand-soft: #214A33; --focus: #1F642D; --warning: #8A4D12; --on-warning: #FFFFFF; --warning-soft: #FCEBD5; --danger: #A22939; --on-danger: #FFFFFF; --danger-soft: #FCE8E8; --indicator: #176E42; --on-indicator: #FFFFFF; }
+    :root[data-theme=dark] { color-scheme: dark; --canvas: #101B15; --surface: #17261D; --text: #F5F3E8; --wordmark: #FFFFFF; --schedule: #FFFFFF; --muted: #B0BFB2; --border: #37483E; --outline: #7D9786; --brand: #BDE0AF; --on-brand: #143220; --brand-soft: #263F30; --on-brand-soft: #D6ECD2; --focus: #C5E995; --warning: #FFCB84; --on-warning: #3B250C; --warning-soft: #432F18; --danger: #FFAEB1; --on-danger: #41171A; --danger-soft: #402528; --indicator: #176E42; --on-indicator: #FFFFFF; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme=light]) { color-scheme: dark; --canvas: #101B15; --surface: #17261D; --text: #F5F3E8; --wordmark: #FFFFFF; --schedule: #FFFFFF; --muted: #B0BFB2; --border: #37483E; --outline: #7D9786; --brand: #BDE0AF; --on-brand: #143220; --brand-soft: #263F30; --on-brand-soft: #D6ECD2; --focus: #C5E995; --warning: #FFCB84; --on-warning: #3B250C; --warning-soft: #432F18; --danger: #FFAEB1; --on-danger: #41171A; --danger-soft: #402528; --indicator: #176E42; --on-indicator: #FFFFFF; }
+    }
+:root {
+  --type-countdown: 2.75rem;
+  --type-countdown-line: 1.18182;
+  --type-countdown-weight: 500;
+  --type-title: 1.25rem;
+  --type-title-line: 1.3;
+  --type-title-weight: 700;
+  --type-section: 1rem;
+  --type-section-line: 1.375;
+  --type-section-weight: 600;
+  --type-body: 0.875rem;
+  --type-body-line: 1.42857;
+  --type-body-weight: 400;
+  --type-label: 0.8125rem;
+  --type-label-line: 1.38462;
+  --type-label-weight: 600;
+  --type-caption: 0.75rem;
+  --type-caption-line: 1.33333;
+  --type-caption-weight: 400;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-small: 6px;
+  --radius-medium: 12px;
+  --radius-large: 20px;
+  --radius-panel: 24px;
+  --border-hairline: 1px;
+  --border-focus: 2px;
+  --panel-width: 334px;
+  --panel-height: 522px;
+  --indicator-height: 20px;
+  --indicator-padding: 9px;
+  --icon-row: 16px;
+  --icon-action: 20px;
+  --icon-logo: 30px;
+  --control-minimum: 28px;
+  --control-height: 32px;
+  --row-height: 40px;
+  --feedback-hover: 8%;
+  --feedback-press: 14%;
+  --motion-feedback: 100ms;
+  --motion-reveal: 160ms;
+  --motion-panel: 220ms;
+}
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1.5rem; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 1rem/1.65 system-ui, sans-serif; }
+    a { color: var(--brand); text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    h1, h2, h3 { line-height: 1.16; text-wrap: balance; }
+    img { max-width: 100%; }
+    .sr-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: fixed; inset: .65rem auto auto .65rem; z-index: 5; padding: .6rem 1rem; background: var(--surface); transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+    .topbar { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .topbar-inner { max-width: 98rem; min-height: 4.5rem; margin-inline: auto; padding: .55rem clamp(1rem, 3vw, 3rem); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1rem; }
+    .lockup, .top-actions, .theme-control { display: flex; align-items: center; gap: .7rem; }
+    .lockup { gap: .8rem; min-height: 44px; font-weight: 740; }
+    .lockup .light-logo { display: block; }
+    .lockup .dark-logo { display: none; }
+    html[data-theme="dark"] .light-logo { display: none; }
+    html[data-theme="dark"] .dark-logo { display: block; }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) .light-logo { display: none; }
+      html:not([data-theme="light"]) .dark-logo { display: block; }
+    }
+    .top-actions { flex-wrap: wrap; gap: .35rem .8rem; }
+    .theme-control[hidden] { display: none; }
+    .theme-control label { color: var(--muted); }
+    .theme-control select, .markdown-link {
+      min-height: 44px; border-radius: 8px; padding: .45rem .8rem; font: inherit;
+      border: 1px solid var(--outline); background: var(--surface); color: var(--text);
+    }
+    .markdown-link { display: inline-flex; align-items: center; font-weight: 630; }
+    .markdown-link:hover { background: var(--brand-soft); color: var(--on-brand-soft); }
+    .frame { max-width: 98rem; margin: auto; padding-inline: clamp(1rem, 3vw, 3rem); }
+    .layout { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); }
+    .sidebar { border-inline-end: 1px solid var(--border); padding: 2.4rem 1.1rem 2.4rem 0; }
+    .sidebar nav { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; padding: .2rem .3rem .2rem .2rem; }
+    .nav-label, .version, .sample-label { font-size: .77rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+    .nav-label { margin: 0 0 .65rem .75rem; color: var(--muted); }
+    .sidebar nav ul { margin: 0; padding: 0; list-style: none; }
+    .sidebar a { display: flex; align-items: center; min-height: 44px; padding: .3rem .75rem; border-radius: 8px; color: var(--text); text-decoration: none; }
+    .sidebar a:hover, .sidebar a[aria-current] { background: var(--brand-soft); color: var(--on-brand-soft); }
+    .sidebar a[aria-current] { font-weight: 740; text-decoration: underline; }
+    .doc { min-width: 0; padding: clamp(1.5rem, 4vw, 4rem) 0 4rem clamp(1.5rem, 4vw, 4rem); }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: clamp(1.25rem, 4vw, 3.25rem);
+      background: var(--brand-soft); color: var(--on-brand-soft); border-radius: 24px;
+    }
+    .version { display: inline-block; margin: 0 0 .8rem; }
+    h1 { margin: 0; font-size: clamp(2.35rem, 4.8vw, 5.6rem); line-height: 1.01; font-weight: 760; letter-spacing: -.065em; }
+    .hero-copy > p:last-child { max-width: 44ch; margin: 1.2rem 0 0; }
+    .sample { margin: 0; min-width: 0; }
+    .sample-label { display: block; margin-bottom: .5rem; }
+    .badge { display: inline-flex; align-items: center; min-height: var(--indicator-height); padding: 0 var(--indicator-padding); background: var(--indicator); color: var(--on-indicator); border-radius: var(--radius-small); font-size: var(--type-label); font-weight: var(--type-label-weight); font-variant-numeric: tabular-nums; margin-block-end: var(--space-2); }
+    .widget { border-radius: var(--radius-panel); background: var(--canvas); color: var(--text); padding: var(--space-5); box-shadow: 0 12px 28px #0002; }
+    .widget-title { display: block; margin-bottom: var(--space-3); color: var(--wordmark); font-size: var(--type-title); font-weight: var(--type-title-weight); }
+    .schedule-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .55rem; margin: .7rem .55rem .15rem; }
+    .schedule-heading strong { font-size: var(--type-section); }
+    .schedule-heading time { font-size: .8rem; color: var(--muted); }
+    .countdown { display: grid; justify-items: center; text-align: center; background: var(--brand); color: var(--on-brand); border-radius: var(--radius-large); padding: var(--space-4); }
+    .countdown strong { font-size: clamp(1.5rem, 8vw, var(--type-countdown)); font-weight: var(--type-countdown-weight); font-variant-numeric: tabular-nums; line-height: var(--type-countdown-line); }
+    .countdown .small { font-size: var(--type-label); }
+    .sample-schedule { display: grid; gap: .12rem; list-style: none; padding: 0; margin: 0; }
+    .sample-schedule li { color: var(--schedule); font-weight: var(--type-label-weight); display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; align-items: baseline; gap: .5rem; min-height: var(--row-height); padding: var(--space-2) var(--space-3); font-size: var(--type-body); font-variant-numeric: tabular-nums; }
+    .sample-schedule svg { width: 1rem; height: 1rem; align-self: center; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sample-schedule .past { color: var(--muted); font-weight: var(--type-body-weight); }
+    .sample-schedule time { color: var(--schedule); white-space: nowrap; }
+    .sample-schedule .past time { display: inline-flex; align-items: center; gap: var(--space-3); }
+    .sample-schedule .past time svg { color: var(--muted); }
+    .sample-schedule .next { background: var(--brand-soft); border-radius: var(--radius-medium); }
+    .doc section { margin-top: clamp(2.8rem, 6vw, 5rem); padding-top: 1.35rem; border-top: 1px solid var(--border); }
+    .doc h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); letter-spacing: -.045em; margin: 0 0 1rem; }
+    .doc h3 { font-size: 1.25rem; margin: 2rem 0 .55rem; }
+    .doc section p, .doc section > ul, .doc section > ol { max-width: 78ch; }
+    .doc section > ul, .doc section > ol { padding-inline-start: 1.45rem; }
+    .doc section li + li { margin-top: .35rem; }
+    .doc section li::marker { color: var(--brand); font-weight: 700; }
+    code { font-size: .89em; font-family: ui-monospace, monospace; padding: .12em .25em; border-radius: 4px; background: var(--brand-soft); color: var(--on-brand-soft); overflow-wrap: anywhere; }
+    pre { padding: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre code { padding: 0; background: transparent; color: inherit; }
+    .table-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: auto; margin-block: 1.1rem; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: .925rem; }
+    th, td { padding: .75rem .85rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+    thead { background: var(--brand-soft); color: var(--on-brand-soft); }
+    tbody tr + tr { border-top: 1px solid var(--border); }
+    .swatch { display: inline-block; inline-size: .9rem; block-size: .9rem; border: 1px solid var(--outline); border-radius: 4px; margin-inline-end: .3rem; vertical-align: -.1rem; }
+    .footer { padding-top: 1.4rem; margin-top: 3rem; border-top: 1px solid var(--border); color: var(--muted); }
+    @media (max-width: 68rem) {
+      .layout { grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr); }
+      .hero { grid-template-columns: 1fr; gap: 1.4rem; }
+      .sample { max-width: 29rem; }
+    }
+    @media (max-width: 49rem) {
+      .layout { display: block; }
+      .sidebar { border-inline-end: 0; border-bottom: 1px solid var(--border); padding: .9rem 0; }
+      .sidebar nav { position: static; max-height: none; overflow: visible; }
+      .sidebar nav ul { display: flex; flex-wrap: wrap; gap: .1rem .3rem; }
+      .sidebar a { font-size: .9rem; }
+      .doc { padding-inline-start: 0; }
+    }
+    @media (max-width: 39rem) {
+      th, td { padding: .55rem .45rem; }
+      table { font-size: .88rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sidebar a, .markdown-link { transition: background-color 120ms ease-out, color 120ms ease-out; }
+    }
+    @media (forced-colors: active) {
+      .swatch { forced-color-adjust: none; }
+    }
+  </style>
+</head>
+<body id="atas">
+  <a class="skip" href="#isi">Lewati ke isi utama</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="lockup">
+        <img class="light-logo" src="../../Washol/Fajar-v2/Washol-Hijau.svg" width="32" height="32" alt="">
+        <img class="dark-logo" src="../../Washol/Fajar-v2/Washol-Putih.svg" width="32" height="32" alt="">
+        <span>Washol</span>
+      </div>
+      <div class="top-actions">
+        <div class="theme-control" hidden>
+          <label for="tema">Tema</label>
+          <select id="tema">
+            <option value="system">Sistem</option>
+            <option value="light">Terang</option>
+            <option value="dark">Gelap</option>
+          </select>
+        </div>
+        <a class="markdown-link" href="MASTER.md">Buka Markdown</a>
+      </div>
+    </div>
+  </header>
+  <div class="frame layout">
+    <aside class="sidebar">
+      <nav aria-label="Daftar isi">
+        <p class="nav-label">Daftar isi</p>
+        <ul><li><a href="#prinsip">Prinsip</a></li>
+<li><a href="#fondasi">Fondasi</a></li>
+<li><a href="#komponen">Komponen</a></li>
+<li><a href="#pola-pengalaman">Pola pengalaman</a></li>
+<li><a href="#panduan-platform">Panduan platform</a></li>
+<li><a href="#aksesibilitas">Aksesibilitas</a></li>
+<li><a href="#pemeliharaan">Pemeliharaan</a></li></ul>
+      </nav>
+    </aside>
+    <main class="doc" id="isi" tabindex="-1">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="version">Versi 1.3.0</p>
+          <h1>Design System Washol</h1><p>Standar desain Washol untuk desktop dan mobile. Gunakan token, komponen, dan pola interaksi bersama agar jadwal salat tetap mudah dibaca dan digunakan di setiap platform.</p>
+        </div>
+        <figure class="sample">
+          <figcaption class="sample-label">Pratinjau jadwal · simulasi</figcaption>
+          <span class="badge">Magrib  00:42:18</span>
+          <div class="widget">
+            <span class="widget-title">Washol</span>
+            <div class="countdown">
+              <span>Magrib pukul 18:04</span>
+              <strong><span aria-hidden="true">00:42:18</span><span class="sr-text">42 menit 18 detik</span></strong>
+              <span class="small">menuju adzan</span>
+            </div>
+            <div class="schedule-heading" id="contoh-jadwal">
+              <strong>Jadwal Adzan</strong>
+              <time datetime="2026-12-20">Minggu, 20 Des 2026</time>
+            </div>
+            <ul class="sample-schedule" aria-labelledby="contoh-jadwal" role="list">
+              <li class="past">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18m-14 0a5 5 0 0 1 10 0m-5-8V4m-3 3 3-3 3 3"/></svg>
+                <span>Subuh<span class="sr-text"> · Waktu sudah lewat</span></span><time><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-12"/></svg>04:37</time>
+              </li>
+              <li class="past">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                <span>Zuhur<span class="sr-text"> · Waktu sudah lewat</span></span><time><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-12"/></svg>12:02</time>
+              </li>
+              <li class="past">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M5 20h14M7 16v-2a5 5 0 0 1 10 0v2M12 4v2M4 8l2 2m14-2-2 2"/></svg>
+                <span>Asar<span class="sr-text"> · Waktu sudah lewat</span></span><time><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-12"/></svg>15:27</time>
+              </li>
+              <li class="next">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18m-14 0a5 5 0 0 1 10 0M12 4v6m-3-3 3 3 3-3"/></svg>
+                <span>Magrib · Berikutnya</span><time>18:04</time>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 1 1-11-11 8 8 0 0 0 11 11ZM17 3v6m-3-3h6"/></svg>
+                <span>Isya</span><time>19:19</time>
+              </li>
+            </ul>
+          </div>
+        </figure>
+      </div>
+      <section aria-labelledby="prinsip"><h2 id="prinsip" tabindex="-1">Prinsip</h2>
+<ul><li><strong>Jadwal terbaca sekilas.</strong> Utamakan nama salat berikutnya, jam, dan hitung mundur. Simpan daftar harian serta konteks lokasi di bawahnya.</li><li><strong>Waktu punya konteks.</strong> Sebutkan tanggal jadwal dan tampilkan “besok” saat hitung mundur melewati tengah malam. Tandai lokasi terakhir yang masih dipakai.</li><li><strong>Interaksi mengikuti perangkat.</strong> Pertahankan makna, urutan informasi, dan status di semua platform. Gunakan kontrol, navigasi, serta izin sistem yang familier pada perangkat pengguna.</li><li><strong>Status bisa dipahami semua orang.</strong> Lengkapi warna dengan kata atau simbol bermakna. Sediakan jalur pemulihan saat lokasi, jadwal, atau izin belum tersedia.</li></ul>
+<p>Washol menu bar untuk macOS menjadi acuan perilaku yang sudah berjalan dan panelnya memakai tema terang. Tauri di Mac mengikuti tema sistem. Flutter macOS dan Windows masih menampilkan identitas awal Washol. Tema gelap, pola jadwal Flutter, dan pola mobile dalam dokumen ini menjadi acuan pengembangan.</p>
+</section>
+<section aria-labelledby="fondasi"><h2 id="fondasi" tabindex="-1">Fondasi</h2>
+<h3 id="identitas-fajar-v2" tabindex="-1">Identitas Fajar v2</h3>
+<p>Simbol Fajar v2 mempertemukan matahari dan mushaf terbuka. Lima sinar mewakili lima waktu salat. Hijau hutan <code>#214A33</code>, krem <code>#FCFAF2</code>, dan sage <code>#DEEBCC</code> menjadi dasar tampilan. Pertahankan proporsi simbol dan sediakan ruang kosong sekurangnya seperempat lebar simbol di luar batas gambar tampak.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Aset</th><th scope="col">Penggunaan</th></tr></thead><tbody><tr><th scope="row"><a href="../../Washol/Fajar-v2/Washol-Hijau.svg">Simbol hijau</a></th><td>Logo di permukaan terang. Di panel, padukan dengan nama Washol dan sembunyikan pengulangan simbol dari pembaca layar.</td></tr><tr><th scope="row"><a href="../../Washol/Fajar-v2/Washol-Putih.svg">Simbol putih</a></th><td>Logo di permukaan gelap dengan latar yang cukup kontras.</td></tr><tr><th scope="row"><a href="../../Washol/Fajar-v2/Washol-Icon.png">Ikon aplikasi PNG</a> dan <a href="../../Washol/Fajar-v2/Washol.icns">ICNS</a></th><td>Gunakan ICNS di macOS. Pakai sumber master untuk membuat ekspor sesuai mask dan bidang aman sistem target.</td></tr><tr><th scope="row"><a href="../../Washol/Fajar-v2/WasholTemplate.png">Template monokrom 18 pt</a></th><td>Untuk ikon yang diwarnai oleh macOS. Gunakan varian 2× dan 3× sesuai skala.</td></tr></tbody></table></div>
+<p>Gunakan satu keluarga ikon per permukaan. Ukuran visual umum 16 untuk baris dan 20–24 untuk aksi. Ikon salat di macOS menggunakan SF Symbols <code>sunrise.fill</code>, <code>sun.max.fill</code>, <code>sun.haze.fill</code>, <code>sunset.fill</code>, dan <code>moon.stars.fill</code>, sesuai urutan salat. Pada platform lain, pilih padanan dengan makna dan bobot visual serupa. Selalu sertakan nama salat dalam teks.</p>
+<h3 id="token-warna-semantik" tabindex="-1">Token warna semantik</h3>
+<p>Gunakan nama token sesuai peran dan ikuti tampilan sistem. Definisikan nilai warna pada tema pusat aplikasi. Nilai berikut memakai sRGB. Uji warna aktual setelah efek transparansi, elevasi, dan state berlapis diterapkan. <a href="https://developer.apple.com/design/human-interface-guidelines/dark-mode">Apple HIG — Dark Mode</a></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Token</th><th scope="col">Terang</th><th scope="col">Gelap</th><th scope="col">Gunakan untuk</th></tr></thead><tbody><tr><th scope="row"><code>color.canvas</code></th><td><span class="swatch" aria-hidden="true" style="background:#FCFAF2"></span><code>#FCFAF2</code></td><td><span class="swatch" aria-hidden="true" style="background:#101B15"></span><code>#101B15</code></td><td>Latar dasar panel atau halaman.</td></tr><tr><th scope="row"><code>color.surface</code></th><td><span class="swatch" aria-hidden="true" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="swatch" aria-hidden="true" style="background:#17261D"></span><code>#17261D</code></td><td>Latar kartu, daftar, kolom pengaturan, dan dialog.</td></tr><tr><th scope="row"><code>color.text</code></th><td><span class="swatch" aria-hidden="true" style="background:#1D2C23"></span><code>#1D2C23</code></td><td><span class="swatch" aria-hidden="true" style="background:#F5F3E8"></span><code>#F5F3E8</code></td><td>Teks dan ikon primer pada canvas atau surface.</td></tr><tr><th scope="row"><code>color.wordmark</code></th><td><span class="swatch" aria-hidden="true" style="background:#214A33"></span><code>#214A33</code></td><td><span class="swatch" aria-hidden="true" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td>Nama Washol di samping logo pada panel.</td></tr><tr><th scope="row"><code>color.schedule</code></th><td><span class="swatch" aria-hidden="true" style="background:#1D2C23"></span><code>#1D2C23</code></td><td><span class="swatch" aria-hidden="true" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td>Semua jam jadwal serta nama dan ikon salat mendatang, termasuk baris yang disorot.</td></tr><tr><th scope="row"><code>color.muted</code></th><td><span class="swatch" aria-hidden="true" style="background:#526357"></span><code>#526357</code></td><td><span class="swatch" aria-hidden="true" style="background:#B0BFB2"></span><code>#B0BFB2</code></td><td>Metadata dan teks sekunder pada canvas atau surface.</td></tr><tr><th scope="row"><code>color.border</code></th><td><span class="swatch" aria-hidden="true" style="background:#D6DFC9"></span><code>#D6DFC9</code></td><td><span class="swatch" aria-hidden="true" style="background:#37483E"></span><code>#37483E</code></td><td>Garis pemisah dekoratif.</td></tr><tr><th scope="row"><code>color.outline</code></th><td><span class="swatch" aria-hidden="true" style="background:#6A7D6E"></span><code>#6A7D6E</code></td><td><span class="swatch" aria-hidden="true" style="background:#7D9786"></span><code>#7D9786</code></td><td>Batas visual esensial kontrol pada canvas atau surface.</td></tr><tr><th scope="row"><code>color.brand</code></th><td><span class="swatch" aria-hidden="true" style="background:#214A33"></span><code>#214A33</code></td><td><span class="swatch" aria-hidden="true" style="background:#BDE0AF"></span><code>#BDE0AF</code></td><td>Isi kartu hitung mundur dan tombol utama.</td></tr><tr><th scope="row"><code>color.on-brand</code></th><td><span class="swatch" aria-hidden="true" style="background:#FCFAF2"></span><code>#FCFAF2</code></td><td><span class="swatch" aria-hidden="true" style="background:#143220"></span><code>#143220</code></td><td>Teks dan ikon di atas brand.</td></tr><tr><th scope="row"><code>color.brand-soft</code></th><td><span class="swatch" aria-hidden="true" style="background:#DEEBCC"></span><code>#DEEBCC</code></td><td><span class="swatch" aria-hidden="true" style="background:#263F30"></span><code>#263F30</code></td><td>Latar baris salat berikutnya dan status informatif.</td></tr><tr><th scope="row"><code>color.on-brand-soft</code></th><td><span class="swatch" aria-hidden="true" style="background:#214A33"></span><code>#214A33</code></td><td><span class="swatch" aria-hidden="true" style="background:#D6ECD2"></span><code>#D6ECD2</code></td><td>Teks dan ikon di atas brand-soft.</td></tr><tr><th scope="row"><code>color.focus</code></th><td><span class="swatch" aria-hidden="true" style="background:#1F642D"></span><code>#1F642D</code></td><td><span class="swatch" aria-hidden="true" style="background:#C5E995"></span><code>#C5E995</code></td><td>Cincin fokus pada canvas atau surface.</td></tr><tr><th scope="row"><code>color.warning</code></th><td><span class="swatch" aria-hidden="true" style="background:#8A4D12"></span><code>#8A4D12</code></td><td><span class="swatch" aria-hidden="true" style="background:#FFCB84"></span><code>#FFCB84</code></td><td>Isi status peringatan kuat atau teks peringatan pada warning-soft, canvas, dan surface.</td></tr><tr><th scope="row"><code>color.on-warning</code></th><td><span class="swatch" aria-hidden="true" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="swatch" aria-hidden="true" style="background:#3B250C"></span><code>#3B250C</code></td><td>Teks dan ikon di atas isi warning.</td></tr><tr><th scope="row"><code>color.warning-soft</code></th><td><span class="swatch" aria-hidden="true" style="background:#FCEBD5"></span><code>#FCEBD5</code></td><td><span class="swatch" aria-hidden="true" style="background:#432F18"></span><code>#432F18</code></td><td>Latar peringatan yang masih memungkinkan penggunaan jadwal, misalnya lokasi terakhir.</td></tr><tr><th scope="row"><code>color.danger</code></th><td><span class="swatch" aria-hidden="true" style="background:#A22939"></span><code>#A22939</code></td><td><span class="swatch" aria-hidden="true" style="background:#FFAEB1"></span><code>#FFAEB1</code></td><td>Isi status gagal yang kuat atau teks gagal pada danger-soft, canvas, dan surface.</td></tr><tr><th scope="row"><code>color.on-danger</code></th><td><span class="swatch" aria-hidden="true" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="swatch" aria-hidden="true" style="background:#41171A"></span><code>#41171A</code></td><td>Teks dan ikon di atas isi danger.</td></tr><tr><th scope="row"><code>color.danger-soft</code></th><td><span class="swatch" aria-hidden="true" style="background:#FCE8E8"></span><code>#FCE8E8</code></td><td><span class="swatch" aria-hidden="true" style="background:#402528"></span><code>#402528</code></td><td>Latar kegagalan yang memerlukan tindakan, misalnya jadwal tak dapat dihitung.</td></tr><tr><th scope="row"><code>color.indicator</code></th><td><span class="swatch" aria-hidden="true" style="background:#176E42"></span><code>#176E42</code></td><td><span class="swatch" aria-hidden="true" style="background:#176E42"></span><code>#176E42</code></td><td>Latar badge status pada permukaan sistem yang mendukung badge terisi.</td></tr><tr><th scope="row"><code>color.on-indicator</code></th><td><span class="swatch" aria-hidden="true" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="swatch" aria-hidden="true" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td>Teks badge indikator.</td></tr></tbody></table></div>
+<p>Pasangan isi yang dipakai adalah <code>on-brand / brand</code>, <code>on-brand-soft / brand-soft</code>, <code>on-warning / warning</code>, <code>warning / warning-soft</code>, <code>on-danger / danger</code>, <code>danger / danger-soft</code>, dan <code>on-indicator / indicator</code>. Semua pasangan isi tersebut mencapai 4,5:1 pada kedua tema. Cincin fokus membutuhkan bidang bersebelahan yang kontras. Sediakan jarak 2 unit dari batas kontrol untuk menampilkan latar di sekeliling cincin, atau gunakan cincin sistem yang sesuai jika kontrol berada pada permukaan khusus. Ukur kembali keterbacaan badge terhadap permukaan host dan gunakan perilaku pewarnaan sistem jika perlu.</p>
+<h3 id="tipografi" tabindex="-1">Tipografi</h3>
+<p>Gunakan font sistem. Pakai rupa rounded sistem macOS untuk nama aplikasi dan hitung mundur bila tersedia. Gunakan angka tabular untuk jam dan durasi agar lebar angka tetap. Ukuran di tabel adalah acuan pada skala teks awal. Gunakan pt di Apple, sp pada teks Android, dan gaya teks setara yang mengikuti skala sistem pada Flutter. Untuk dokumentasi web, padankan skala dengan rem.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Token</th><th scope="col">Desktop, ukuran dan tinggi baris</th><th scope="col">Mobile, ukuran dan tinggi baris</th><th scope="col">Bobot dan peran</th></tr></thead><tbody><tr><th scope="row"><code>type.countdown</code></th><td>44 / 52</td><td>48 / 56</td><td>Medium, angka tabular.</td></tr><tr><th scope="row"><code>type.title</code></th><td>20 / 26</td><td>24 / 32</td><td>Bold, judul layar atau panel.</td></tr><tr><th scope="row"><code>type.section</code></th><td>16 / 22</td><td>18 / 24</td><td>Semibold, judul bagian.</td></tr><tr><th scope="row"><code>type.body</code></th><td>14 / 20</td><td>16 / 24</td><td>Regular, isi serta baris jadwal.</td></tr><tr><th scope="row"><code>type.label</code></th><td>13 / 18</td><td>14 / 20</td><td>Semibold, label tombol dan status.</td></tr><tr><th scope="row"><code>type.caption</code></th><td>12 / 16</td><td>13 / 18</td><td>Regular, catatan dan metadata.</td></tr></tbody></table></div>
+<h3 id="jarak-bentuk-dan-gerak" tabindex="-1">Jarak, bentuk, dan gerak</h3>
+<p>Gunakan unit logis platform untuk jarak dan geometri. Nilai awal komponen dapat tumbuh mengikuti isi dan ukuran teks. Pengecualian kepadatan berlaku pada permukaan yang ukurannya dikendalikan sistem, seperti menu bar.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">Penggunaan</th></tr></thead><tbody><tr><th scope="row"><code>space.1</code>, <code>space.2</code>, <code>space.3</code>, <code>space.4</code></th><td>4, 8, 12, 16</td><td>Jeda ikon dan label, jarak antarbaris, padding komponen.</td></tr><tr><th scope="row"><code>space.5</code>, <code>space.6</code>, <code>space.8</code>, <code>space.12</code></th><td>20, 24, 32, 48</td><td>Inset panel dan halaman, jarak antarseksi.</td></tr><tr><th scope="row"><code>radius.small</code>, <code>radius.medium</code>, <code>radius.large</code>, <code>radius.panel</code></th><td>6, 12, 20, 24</td><td>Badge ringkas, baris dan tombol, kartu utama, panel.</td></tr><tr><th scope="row"><code>border.hairline</code>, <code>border.focus</code></th><td>1, 2</td><td>Pemisah atau garis kontrol dan cincin fokus.</td></tr><tr><th scope="row"><code>panel.width</code>, <code>panel.height</code></th><td>334, 522</td><td>Ukuran awal panel Tauri. Batasi tinggi pada area kerja dan izinkan gulir.</td></tr><tr><th scope="row"><code>indicator.height</code>, <code>indicator.padding</code></th><td>20, 9</td><td>Tinggi dan inset horizontal badge menu bar.</td></tr><tr><th scope="row"><code>icon.row</code>, <code>icon.action</code>, <code>icon.logo</code></th><td>16, 20, 30</td><td>Ukuran ikon salat, aksi dan logo.</td></tr><tr><th scope="row"><code>control.minimum</code>, <code>control.height</code>, <code>row.height</code></th><td>28, 32, 40</td><td>Target minimum desktop, tombol dan baris jadwal pada skala awal.</td></tr><tr><th scope="row"><code>feedback.hover</code>, <code>feedback.press</code></th><td>8%, 14%</td><td>Campuran warna label pada permukaan tombol.</td></tr><tr><th scope="row"><code>elevation.base</code>, <code>elevation.card</code>, <code>elevation.overlay</code></th><td>Tanpa bayangan, pemisahan dari permukaan, bayangan sistem</td><td>Permukaan dasar, kartu dalam halaman, panel atau dialog yang menutupi konten.</td></tr><tr><th scope="row"><code>motion.feedback</code>, <code>motion.reveal</code>, <code>motion.panel</code></th><td>100 ms, 160 ms, 220 ms</td><td>Umpan balik tekan, perubahan status, transisi panel. Gunakan easing keluar untuk masuk dan ikuti durasi komponen sistem jika tersedia.</td></tr></tbody></table></div>
+<p>Untuk Reduce Motion, hapus gerakan dekoratif, hindari shimmer dan transisi posisi besar, serta tampilkan perubahan status segera. Angka detik berganti tanpa animasi. Jaga tata letak tetap stabil selama pemuatan serta pembaruan lokasi.</p>
+<h3 id="tata-letak-adaptif" tabindex="-1">Tata letak adaptif</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Permukaan</th><th scope="col">Tata letak</th></tr></thead><tbody><tr><th scope="row">Panel menu bar macOS</th><td>Lebar awal 334 pt dan inset 20 pt. Susun merek, kartu salat berikutnya, daftar harian, dan aksi. Batasi panel pada area layar yang terlihat, serta gulirkan isi saat tinggi tersedia berkurang.</td></tr><tr><th scope="row">Jendela desktop</th><td>Di bawah 760 unit logis gunakan satu kolom. Mulai 760, kartu jadwal dan konteks lokasi atau pengaturan dapat bersebelahan ketika ruang tersisa mencukupi. Gunakan gutter 24–32 dan lebar isi maksimal 1200.</td></tr><tr><th scope="row">Ponsel</th><td>Satu kolom, gutter 16–20 serta ruang aman sistem. Urutan baca dan fokus mengikuti urutan isi pada layar.</td></tr><tr><th scope="row">Tablet</th><td>Mulai 760 unit logis, gunakan dua kolom bila isi tetap terbaca pada ukuran teks aktif. Pertahankan satu kolom saat orientasi atau ukuran teks membutuhkan ruang tambahan.</td></tr></tbody></table></div>
+</section>
+<section aria-labelledby="komponen"><h2 id="komponen" tabindex="-1">Komponen</h2>
+<h3 id="jadwal-dan-indikator" tabindex="-1">Jadwal dan indikator</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Komponen</th><th scope="col">Anatomi dan varian</th><th scope="col">Perilaku dan semantik</th></tr></thead><tbody><tr><th scope="row">Kartu salat berikutnya</th><td>Nama salat, jam adzan, hitung mundur tabular, label “menuju adzan”. Varian hari ini dan besok. Radius 20, ruang dalam 16–24.</td><td>Kartu bersifat informatif. Baca nama, tanggal relatif, jam, lalu durasi sebagai satu konteks. Ketika salat berganti, perbarui kartu dan sorotan baris bersamaan.</td></tr><tr><th scope="row">Daftar harian</th><td>Judul “Jadwal Adzan”, tanggal lokal, lima baris. Tiap baris berisi ikon, nama, status, dan jam tabular rata kanan. Jarak ikon 12.</td><td>Urutkan kronologis. Nama dan jam mendatang memakai semibold dan warna <code>schedule</code>. Pertahankan latar <code>brand-soft</code> dan label “Berikutnya” pada salat terdekat hari ini. Setelah waktunya lewat, nama dan jam menjadi reguler. Jam tetap memakai <code>schedule</code>, sedangkan ikon, nama dan centang memakai <code>muted</code>.</td></tr><tr><th scope="row">Indikator menu bar</th><td>Nama salat dan hitung mundur dalam badge. Tinggi visual acuan 20 pt dan radius 6 pt. Gunakan “Washol” saat jadwal belum tersedia.</td><td>Kontrol membuka atau menutup panel. Beri nama aksi dan nilai status yang dapat dibaca saat fokus. Jaga tinggi dan lebar digit stabil.</td></tr><tr><th scope="row">Indikator Touch Bar</th><td>App Controls tampil saat panel aktif dan memuat salat, hitung mundur, dan jam. Control Strip memuat nama salat dan jam pada dua baris. Gunakan “Washol” saat jadwal belum tersedia.</td><td>Ketuk untuk menukar visibilitas panel. Control Strip adalah integrasi opsional yang bergantung pada perangkat dan macOS serta memakai API privat. Permukaan utama menyediakan jadwal lengkap.</td></tr></tbody></table></div>
+<h3 id="aksi-dan-umpan-balik" tabindex="-1">Aksi dan umpan balik</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Komponen</th><th scope="col">Anatomi dan varian</th><th scope="col">Perilaku dan semantik</th></tr></thead><tbody><tr><th scope="row">Tombol</th><td>Label verba, ikon opsional. Varian utama terisi, sekunder outline, dan tersier teks atau ikon. Radius 12 untuk tombol kustom.</td><td>Definisikan default, hover, tekan, fokus, nonaktif, dan sibuk. Umpan balik tekan tidak menggeser layout. Saat permintaan masih diproses, tampilkan progres dan cegah pengiriman ulang. Pakai role tombol serta label untuk aksi ikon.</td></tr><tr><th scope="row">Kontrol lokasi</th><td>Ikon lokasi, nama kota, status bila perlu. Label aksi “Perbarui lokasi”.</td><td>Saat nama panjang, izinkan pembungkusan. Pada panel ringkas, sediakan nama utuh pada aksesibilitas dan bantuan. Pindahkan aksi lain ke baris berikut saat ruang sempit.</td></tr><tr><th scope="row">Kontrol notifikasi</th><td>Ikon lonceng atau sakelar berlabel “Notifikasi”, dengan nilai Aktif atau Nonaktif.</td><td>Pakai peran sakelar jika kontrol mengubah preferensi. Jika izin diblokir, tampilkan aksi membuka pengaturan dan jelaskan status. Aksesibilitas menyampaikan nilai dan aksi yang tersedia.</td></tr><tr><th scope="row">Pesan status</th><td>Ikon opsional, judul singkat, konteks dan tindakan jika ada. Varian informatif, peringatan, dan gagal.</td><td>Tempatkan pesan dekat konten terkait. Pakai teks untuk menyebut status. Pertahankan pesan yang memerlukan tindakan hingga keadaan pulih atau pengguna memilih langkah berikutnya.</td></tr><tr><th scope="row">Dialog atau panel pengaturan</th><td>Judul, konten, dan kelompok tindakan dengan label spesifik. Pakai kontrol asli platform.</td><td>Saat dibuka, pindahkan fokus ke judul atau kontrol yang paling relevan. Sediakan tutup atau batal. Saat ditutup, kembalikan fokus ke pemicu jika tersedia.</td></tr></tbody></table></div>
+<h3 id="keadaan-tombol-kustom" tabindex="-1">Keadaan tombol kustom</h3>
+<p>Mulai dari <code>brand</code> dan <code>on-brand</code> untuk tombol utama, <code>surface</code> dengan <code>outline</code> untuk tombol sekunder, serta teks <code>brand</code> di atas permukaan induk untuk tombol tersier. Gunakan satu aksi utama di setiap kelompok. Untuk kontrol bawaan, ikuti umpan balik platform dan periksa kontras dalam tema aktif.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Keadaan</th><th scope="col">Perlakuan</th></tr></thead><tbody><tr><th scope="row">Hover</th><td>Pada desktop pointer, campur 8% warna label ke isi tombol. Pada tombol teks gunakan lapisan tipis di permukaan induk.</td></tr><tr><th scope="row">Tekan</th><td>Naikkan campuran ke 14% untuk menunjukkan aksi sedang ditekan. Pertahankan ukuran ikon, label, dan area sentuh.</td></tr><tr><th scope="row">Fokus</th><td>Pertahankan gaya dasar dan tambahkan cincin <code>focus</code> sesuai token <code>border.focus</code>. Jaga jarak cincin dari tepi kontrol.</td></tr><tr><th scope="row">Nonaktif</th><td>Gunakan label <code>muted</code> di atas <code>surface</code>, dengan peran nonaktif dari platform. Jelaskan alasan bila pengguna perlu melakukan langkah lain terlebih dahulu.</td></tr><tr><th scope="row">Sibuk</th><td>Pertahankan lebar tombol, tampilkan indikator progres dan label tindakan yang sedang berjalan, misalnya “Memperbarui lokasi…”. Umumkan hasil ketika selesai.</td></tr></tbody></table></div>
+</section>
+<section aria-labelledby="pola-pengalaman"><h2 id="pola-pengalaman" tabindex="-1">Pola pengalaman</h2>
+<h3 id="waktu-bahasa-dan-tanggal" tabindex="-1">Waktu, bahasa, dan tanggal</h3>
+<p>Gunakan Bahasa Indonesia dan kalimat singkat. Urutan salat adalah <strong>Subuh, Zuhur, Asar, Magrib, Isya</strong>. Tulis jam jadwal dalam format 24 jam <code>HH:mm</code> dan hitung mundur visual dalam <code>HH:mm:ss</code>. Bacaan durasi menyebut satuan, misalnya “2 jam 14 menit menuju adzan Asar”. Jadwal tetap diberi konteks sebagai perkiraan.</p>
+<p>Gunakan zona waktu lokasi untuk jam dan tanggal ketika tersedia, serta zona perangkat saat zona lokasi belum diketahui. Ketika yang berikutnya jatuh pada hari berikutnya, tulis “Subuh besok pukul 04:39”. Pertahankan tanggal dan daftar hari ini sampai hari berganti menurut zona jadwal. Setelah tengah malam, bangun ulang daftar dan sorotan. Saat waktu tiba, lanjutkan ke salat berikutnya tanpa hitung mundur negatif.</p>
+<h3 id="status-lokasi-jadwal-dan-izin" tabindex="-1">Status lokasi, jadwal, dan izin</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Kondisi</th><th scope="col">Tampilan</th><th scope="col">Tindakan</th></tr></thead><tbody><tr><th scope="row">Izin lokasi belum diminta</th><td>“Izinkan akses lokasi untuk melihat jadwal salat di sekitar perangkat ini.”</td><td>Jalankan dialog izin sistem dari tindakan yang relevan.</td></tr><tr><th scope="row">Mencari lokasi atau nama kota</th><td>“Mencari lokasi…” saat koordinat belum tersedia. “Mencari kota…” saat nama belum tersedia.</td><td>Tampilkan jadwal jika koordinat sudah memadai untuk menghitung.</td></tr><tr><th scope="row">Gagal memperbarui dengan jadwal terakhir</th><td>Nama lokasi diikuti “(terakhir)” serta pesan ringkas bahwa tampilan memakai lokasi terakhir.</td><td>Tawarkan “Perbarui lokasi”.</td></tr><tr><th scope="row">Lokasi gagal dan belum ada jadwal</th><td>“Lokasi belum tersedia.” Berikan petunjuk sesuai perangkat.</td><td>Tawarkan “Perbarui lokasi”.</td></tr><tr><th scope="row">Izin lokasi ditolak atau dibatasi</th><td>“Lokasi nonaktif.” Jelaskan bahwa izin dibutuhkan untuk menghitung jadwal.</td><td>Arahkan ke pengaturan izin yang sesuai platform bila dapat diubah.</td></tr><tr><th scope="row">Data belum cukup untuk menghitung</th><td>“Jadwal belum dapat dihitung untuk lokasi ini.”</td><td>Sediakan langkah yang relevan, seperti memperbarui lokasi.</td></tr><tr><th scope="row">Notifikasi dimatikan di aplikasi</th><td>Kontrol notifikasi menyatakan “Nonaktif”. Jadwal tetap dapat dibaca.</td><td>Tawarkan “Aktifkan notifikasi”.</td></tr><tr><th scope="row">Izin notifikasi ditolak oleh sistem</th><td>“Notifikasi dinonaktifkan di pengaturan sistem.”</td><td>Tawarkan “Buka pengaturan notifikasi”.</td></tr></tbody></table></div>
+<h3 id="notifikasi-salat" tabindex="-1">Notifikasi salat</h3>
+<p>Beri judul dengan nama salat, seperti “Waktu Asar”, lalu tulis konteks waktu, seperti “Sudah masuk waktu salat Asar • 15:10”. Gunakan kanal notifikasi sistem dan hormati preferensi pengguna. Pertahankan akses ke jadwal ketika izin ditolak atau notifikasi dibisukan. Saat notifikasi memberi jalan ke aplikasi, arahkan pengguna ke jadwal.</p>
+</section>
+<section aria-labelledby="panduan-platform"><h2 id="panduan-platform" tabindex="-1">Panduan platform</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Target</th><th scope="col">Pemetaan desain dan implementasi</th></tr></thead><tbody><tr><th scope="row">macOS SwiftUI + AppKit</th><td>Pusatkan tema pada aset warna dinamis atau pemetaan token bersama SwiftUI dan AppKit. Gunakan <code>Button</code>, <code>Toggle</code>, peran aksesibilitas, dan font sistem dengan digit tabular. Tampilkan panel dari <code>NSStatusItem</code>, dukung klik di luar, Escape, dan pintasan ⌘M. Pertahankan tipe interaksi kedua permukaan Touch Bar bila tersedia.</td></tr><tr><th scope="row">Tauri 2 di Mac</th><td>Gunakan token hasil generator untuk panel React dan gambar native AppKit. Render SF Symbols dari sistem dengan warna teks saat ini. Badge memakai angka tabular dan nama aksi untuk VoiceOver.</td></tr><tr><th scope="row">Tauri 2 di Windows</th><td>Sediakan ikon Lucide yang setara dan status lewat tooltip tray. Validasi pada Windows sebelum rilis.</td></tr><tr><th scope="row">Flutter desktop macOS dan Windows</th><td>Pusatkan warna umum pada <code>ThemeData</code> dan <code>ColorScheme</code>. Petakan peran khusus Washol melalui <code>ThemeExtension</code>. Gunakan <code>LayoutBuilder</code> untuk lebar yang tersedia, <code>FocusTraversalGroup</code> untuk alur fokus, dan <code>Semantics</code> untuk kontrol serta status khusus. Ikuti bilah jendela dan aksi standar sistem.</td></tr><tr><th scope="row">iOS dan iPadOS</th><td>Gunakan gaya teks yang mengikuti Dynamic Type, area aman, kontrol sistem, dan target sentuh minimal 44 × 44 pt menurut standar Washol. Beri jalur kembali standar dan uji dengan VoiceOver serta orientasi berbeda.</td></tr><tr><th scope="row">Android</th><td>Gunakan skala font sistem, inset bilah sistem, kontrol Material yang setara, dan target sentuh minimal 48 × 48 dp. Pertahankan aksi Kembali sistem dan uji urutan baca dengan TalkBack.</td></tr><tr><th scope="row">HTML dokumentasi</th><td>Terapkan token lewat properti kustom CSS setempat dengan tema sistem, ukuran teks relatif, heading berurutan, navigasi keyboard, dan tampilan reflow.</td></tr></tbody></table></div>
+<p>Rujukan implementasi adaptif dan aksesibilitas Flutter. <a href="https://docs.flutter.dev/ui/adaptive-responsive">Flutter — Adaptive and responsive design</a>, <a href="https://docs.flutter.dev/ui/accessibility">Flutter — Accessibility</a></p>
+<h3 id="panel-tauri" tabindex="-1">Panel Tauri</h3>
+<p>Sejak versi 1.2.0, gunakan <code>wordmark</code> untuk judul Washol. Tampilkan hanya centang di kolom status waktu yang lewat. Sediakan keterangan “Waktu sudah lewat” saat penunjuk berada di atas centang dan untuk pembaca layar. Centang menandai waktu, tanpa menyatakan bahwa pengguna sudah salat.</p>
+<p>Contoh pada Mac dengan jam simulasi dan pilihan kota manual tersedia untuk <a href="contoh/terang.png">tema terang</a>, <a href="contoh/gelap.png">tema gelap</a>, <a href="contoh/malam.png">setelah Isya</a>, dan <a href="contoh/indikator.png">indikator menu bar</a>.</p>
+<p>Tombol minus, Escape dan ⌘M menyembunyikan panel. Klik ikon untuk membukanya kembali. Dialog lokasi menerima fokus di pencarian. Escape menutup dialog dahulu lalu fokus kembali ke nama kota. Aksi lokasi meminta izin hanya atas permintaan. Tampilkan “Lokasi otomatis” atau “Pilihan manual” di bawah nama kota. Jelaskan interval pembaruan dan cara berhenti sebelum pengguna mengaktifkan lokasi otomatis. Pertahankan jadwal terakhir jika pencarian gagal.</p>
+<p>Di Mac, tombol roda gigi membuka <a href="contoh/pengaturan.png">dialog Pengaturan</a>. Sakelar “Buka saat masuk ke Mac” mengikuti status Item Masuk di macOS. Jika perlu persetujuan, tampilkan tindakan “Buka Item Masuk”. Escape menutup dialog dan mengembalikan fokus ke roda gigi.</p>
+<p>Gunakan tombol lonceng sebagai sakelar. Jika izin diblokir, pertahankan jadwal dan sediakan tombol menuju Pengaturan Sistem. Umumkan pergantian salat dan status izin sekali. Saat teks diperbesar dengan ⌘+ atau ⌘− hingga 200%, susun ulang daftar dan aksi, izinkan panel bergulir dan jaga durasi tetap dalam satu baris. ⌘0 mengembalikan ukuran awal.</p>
+</section>
+<section aria-labelledby="aksesibilitas"><h2 id="aksesibilitas" tabindex="-1">Aksesibilitas</h2>
+<ul><li>Terapkan kontras minimal 4,5:1 untuk teks biasa dan 3:1 untuk teks besar sesuai definisi WCAG, ikon informatif, dan batas kontrol yang esensial. Uji kedua tema serta pengaturan kontras tinggi. <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG — Accessibility</a></li><li>Pastikan urutan fokus mengikuti tampilan. Uji Tab, Shift+Tab, Enter, Space, dan Escape pada permukaan yang sesuai. Fokus harus terlihat dan tetap dapat dijangkau ketika navigasi, dialog, atau bilah tetap menutupi sebagian layar.</li><li>Uji reflow dan pembesaran teks hingga 200%. Gunakan ukuran intrinsik yang dapat tumbuh. Siapkan pengujian nama kota yang panjang, tanggal penuh, serta terjemahan label yang lebih lebar.</li><li>Gunakan target minimum Washol 28 × 28 pt untuk kontrol kustom desktop Apple dengan pointer saat geometri produk dapat diatur. Gunakan 44 × 44 pt di iOS dan 48 × 48 dp di Android untuk area sentuh serta sediakan jarak sekitar 8 unit antarkontrol. Pada dokumentasi web, terapkan setidaknya 24 × 24 CSS px untuk kontrol non-inline dan utamakan 44 × 44 CSS px untuk aksi utama. <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG — Accessibility</a>, <a href="https://developer.android.com/guide/topics/ui/accessibility/apps">Android Developers — Accessibility</a>, <a href="https://www.w3.org/TR/WCAG22/#target-size-minimum">WCAG 2.2</a></li><li>Uji jadwal dengan VoiceOver, TalkBack, atau Narrator sesuai platform. Sertakan nama, nilai, dan peran; sembunyikan hiasan yang menduplikasi label. Sediakan durasi terkini saat dibaca, dan umumkan secara sopan saat salat berikutnya atau status izin berubah. Hindari mengumumkan setiap detik.</li><li>Uji pengaturan Reduce Motion dan pengoperasian tanpa hover atau gestur khusus, termasuk membuka panel, membaca jadwal, memperbarui lokasi, dan mengelola notifikasi.</li></ul>
+</section>
+<section aria-labelledby="pemeliharaan"><h2 id="pemeliharaan" tabindex="-1">Pemeliharaan</h2>
+<h3 id="sinkronisasi-tauri-sejak-1-1-0" tabindex="-1">Sinkronisasi Tauri sejak 1.1.0</h3>
+<p>Tabel warna, tipografi desktop, dan ukuran di dokumen ini menjadi sumber token. Pertahankan nama dan format nilai tabel. Jalankan <code>npm run design</code> dari <code>washol-tauri</code> untuk menghasilkan <a href="../../washol-tauri/src/tokens.css">tema CSS</a>, <a href="../../washol-tauri/src-tauri/src/tokens.h">konstanta AppKit</a>, dan <a href="preview.html">pratinjau</a>. Jangan menyunting berkas hasil generator secara manual. Perintah <code>npm run design:check</code> memeriksa hasil, referensi CSS, dan kontras. Pemeriksaan yang sama berjalan sebelum build.</p>
+<p>Ukuran teks dan tinggi baris desktop dipetakan ke rem dan rasio. Ukuran geometris memakai piksel logis pada WebView dan pt di AppKit. Konsumen versi 1.0 tetap dapat memakai token sebelumnya. Aplikasi Swift dan Flutter terpisah dari generator Tauri.</p>
+<h3 id="alur-perubahan" tabindex="-1">Alur perubahan</h3>
+<ol><li>Periksa komponen dan token yang sudah ada. Gunakan ulang bila maknanya sama. Tempatkan spesialisasi platform pada lapisan pemetaan atau catatan khusus platform.</li><li>Saat menambah pola, tulis tujuan, anatomi, varian, state, aturan isi, serta perilaku fokus dan pembaca layar. Ukur kontras pasangan warna yang dipakai. Simpan contoh tema terang dan gelap.</li><li>Perbarui dokumen ini dan <a href="preview.html">halaman HTML</a> dalam perubahan yang sama. Dari root repositori, jalankan <code>python3 design-system/washol/build-preview.py</code> untuk memperbarui HTML dan <code>python3 design-system/washol/build-preview.py --check</code> untuk memeriksa kesesuaiannya. Dari direktori lain, gunakan path yang sesuai untuk menjalankan skrip.</li><li>Mintakan tinjauan desain dan implementasi, lalu verifikasi pada platform sasaran yang benar-benar berubah. Catat pola target yang masih menunggu implementasi atau pengujian perangkat.</li><li>Kelola versi dengan patch untuk perbaikan dokumen, minor untuk penambahan kompatibel, serta major untuk perubahan kontrak token atau perilaku. Catat panduan migrasi ketika token atau komponen diganti.</li></ol>
+<h3 id="kriteria-penerimaan" tabindex="-1">Kriteria penerimaan</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Given</th><th scope="col">When</th><th scope="col">Then</th></tr></thead><tbody><tr><th scope="row">Jadwal hari ini tersedia.</th><td>Salat berikutnya berubah atau hari berganti.</td><td>Nama, sorotan, tanggal, dan hitung mundur konsisten dengan zona jadwal.</td></tr><tr><th scope="row">Baris salat disorot.</th><td>Waktu salat tiba.</td><td>Nama dan jam berubah dari semibold ke reguler, centang muncul, dan sorotan berpindah jika masih ada jadwal hari ini.</td></tr><tr><th scope="row">Isya sudah lewat.</th><td>Panel dibuka sebelum tengah malam.</td><td>Kelima baris bercentang dan kartu menunjukkan Subuh besok.</td></tr><tr><th scope="row">Aplikasi pernah memperoleh lokasi.</th><td>Pembaruan lokasi gagal.</td><td>Jika lokasi terakhir masih valid, jadwal tampil dengan label “(terakhir)” dan aksi pemulihan.</td></tr><tr><th scope="row">Izin notifikasi ditolak.</th><td>Pengguna membuka pengaturan Washol.</td><td>Status izin dan aksi pemulihan terbaca, serta jadwal yang tersedia dapat digunakan.</td></tr><tr><th scope="row">Tema gelap aktif, teks diperbesar, atau navigasi keyboard dipakai.</th><td>Pengguna membaca jadwal dan mengoperasikan kontrol utama.</td><td>Isi penting terbaca, fokus terlihat, dan aksi dapat diselesaikan.</td></tr><tr><th scope="row">Tauri di Mac memakai tema terang atau gelap.</th><td>Panel dibuka dan ditutup.</td><td>Badge hijau tetap terlihat, angka stabil dan sudut panel mengikuti token.</td></tr><tr><th scope="row">Token diubah tanpa regenerasi.</th><td>Build Tauri dimulai.</td><td>Pemeriksaan gagal dan menunjuk berkas yang perlu diperbarui.</td></tr><tr><th scope="row">Komponen atau token diperbarui.</th><td>Dokumentasi dipublikasikan atau ditinjau.</td><td>Markdown dan HTML memakai aturan serta nilai yang sama.</td></tr></tbody></table></div>
+<h3 id="acuan-repositori" tabindex="-1">Acuan repositori</h3>
+<ul><li><a href="../../README.md">Panduan produk dan build macOS</a></li><li><a href="../../App.swift">Panel, lokasi, dan notifikasi native</a></li><li><a href="../../Indicators.swift">Indikator menu bar dan Touch Bar</a></li><li><a href="../../Schedule.swift">Jadwal, format waktu, dan simbol salat</a></li><li><a href="../../Washol/Fajar-v2/">Aset Fajar v2</a></li><li><a href="../../washol-tauri/README.md">Panel dan pengembangan Tauri</a></li></ul>
+</section>
+      <footer class="footer"><a href="#atas">Kembali ke atas</a></footer>
+    </main>
+  </div>
+  <script>
+    const theme = document.querySelector("#tema");
+    const preferenceKey = "washol-documentation-theme";
+    try {
+      const saved = localStorage.getItem(preferenceKey);
+      if (saved === "dark" || saved === "light") theme.value = saved;
+    } catch {}
+    function applyTheme() {
+      if (theme.value === "system") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = theme.value;
+    }
+    applyTheme();
+    theme.parentElement.hidden = false;
+    theme.addEventListener("change", () => {
+      applyTheme();
+      try { localStorage.setItem(preferenceKey, theme.value); } catch {}
+    });
+    const links = document.querySelectorAll(".sidebar a");
+    function syncCurrentLink() {
+      for (const link of links) {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    syncCurrentLink();
+    window.addEventListener("hashchange", syncCurrentLink);
+  </script>
+</body>
+</html>

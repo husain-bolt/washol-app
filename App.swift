@@ -62,16 +62,17 @@ struct Widget: View {
                     .accessibilityHint("Perbarui lokasi")
                     .help(app.locationText + " • " + app.calendar.timeZone.identifier + " • Klik untuk memperbarui lokasi")
                 Spacer()
-                Button(action:app.notifications) {
-                    Image(systemName:app.allowed ? "bell.fill" : "bell.slash")
+                let notificationAction = app.notificationsEnabled ? "Matikan notifikasi" : "Aktifkan notifikasi"
+                Button(action:app.toggleNotifications) {
+                    Image(systemName:app.notificationsEnabled ? "bell.fill" : "bell.slash")
                         .frame(width:30,height:30).contentShape(Rectangle())
-                }.accessibilityLabel("Izin notifikasi")
-                    .accessibilityValue(app.allowed ? "Aktif" : "Nonaktif")
-                    .help("Izin notifikasi")
+                }.accessibilityLabel(notificationAction)
+                    .accessibilityValue(app.notificationsEnabled ? "Aktif" : "Nonaktif")
+                    .help(notificationAction)
                 Button("Keluar") { NSApp.terminate(nil) }.fixedSize()
             }.font(.callout)
-            if app.denied {
-                Button("Aktifkan notifikasi di Pengaturan Sistem",action:app.notifications).underline()
+            if app.denied && !app.notificationsMuted {
+                Button("Aktifkan notifikasi di Pengaturan Sistem",action:app.openNotificationSettings).underline()
             }
         }.buttonStyle(.plain).foregroundStyle(forest).padding(20).frame(width:334)
             .background(cream,in:RoundedRectangle(cornerRadius:24)).environment(\.colorScheme,.light)
@@ -86,6 +87,28 @@ class Panel: NSPanel {
 @main
 class Salat: NSObject, NSApplicationDelegate, ObservableObject, CLLocationManagerDelegate, UNUserNotificationCenterDelegate {
     static func main() {
+        // Maintenance only. Do not start location services or enqueue any new alerts.
+        if CommandLine.arguments.contains("--retire") || CommandLine.arguments.contains("--migration-status") {
+            let retire = CommandLine.arguments.contains("--retire")
+            let login = SMAppService.mainApp
+            let center = UNUserNotificationCenter.current()
+            if retire {
+                if login.status == .enabled || login.status == .requiresApproval {
+                    do { try login.unregister() }
+                    catch { print(error.localizedDescription); exit(1) }
+                }
+                UserDefaults.standard.set(true, forKey:"notificationsMuted")
+                center.removeAllPendingNotificationRequests()
+            }
+            let muted = UserDefaults.standard.bool(forKey:"notificationsMuted")
+            print("loginEnabled=\(login.status == .enabled) muted=\(muted)")
+            center.getPendingNotificationRequests { pending in
+                print("pending=\(pending.count)")
+                exit(retire && !pending.isEmpty ? 1 : 0)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 10) { exit(2) }
+            dispatchMain()
+        }
         if CommandLine.arguments.contains("--enable-login") || CommandLine.arguments.contains("--login-status") {
             let service = SMAppService.mainApp
             if CommandLine.arguments.contains("--enable-login"), service.status == .notRegistered || service.status == .notFound {
@@ -126,6 +149,10 @@ class Salat: NSObject, NSApplicationDelegate, ObservableObject, CLLocationManage
     }
     @Published var allowed = false
     @Published var denied = false
+    @Published private(set) var notificationsMuted = UserDefaults.standard.bool(forKey:"notificationsMuted") {
+        didSet { UserDefaults.standard.set(notificationsMuted,forKey:"notificationsMuted") }
+    }
+    var notificationsEnabled: Bool { allowed && !notificationsMuted }
     var schedule: Schedule?
     var entries: [Prayer] = []
     var today: [Prayer] { entries.filter { calendar.isDate($0.date,inSameDayAs:now) } }
@@ -238,7 +265,7 @@ class Salat: NSObject, NSApplicationDelegate, ObservableObject, CLLocationManage
         if let old = lastPlace, old.point.distance(from: point) > 500 { lastPlace = nil }
         locationText = lastPlace?.name ?? "Mencari kota…"
         updateSchedule(point, zone:lastPlace?.zone)
-        if !allowed && !denied { notifications() }
+        if !allowed && !denied && !notificationsMuted { requestNotificationPermission() }
         geocoder.reverseGeocodeLocation(point, preferredLocale:Locale(identifier:"id_ID")) { [weak self] places, _ in
             guard let self, self.lookupID == id else { return }
             let place = places?.first
@@ -276,19 +303,33 @@ class Salat: NSObject, NSApplicationDelegate, ObservableObject, CLLocationManage
             DispatchQueue.main.async {
                 self.allowed = settings.authorizationStatus == .authorized
                 self.denied = settings.authorizationStatus == .denied
-                if self.allowed && !self.entries.isEmpty { self.enqueue() }
+                self.enqueue()
             }
         }
     }
-    func notifications() {
+    func toggleNotifications() {
+        if notificationsEnabled {
+            notificationsMuted = true
+            center.removeAllPendingNotificationRequests()
+            return
+        }
+        notificationsMuted = false
         if denied {
-            NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+            openNotificationSettings()
+        } else if allowed {
+            enqueue()
         } else {
-            center.requestAuthorization(options:[.alert,.sound]) { _,_ in self.checkPermissions() }
+            requestNotificationPermission()
         }
     }
+    func openNotificationSettings() {
+        NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+    }
+    func requestNotificationPermission() {
+        center.requestAuthorization(options:[.alert,.sound]) { _,_ in self.checkPermissions() }
+    }
     func enqueue() {
-        guard allowed else { return }
+        guard notificationsEnabled else { return }
         for p in entries where p.date > Date() {
             let content = UNMutableNotificationContent()
             content.title = "Waktu " + p.name
@@ -301,6 +342,8 @@ class Salat: NSObject, NSApplicationDelegate, ObservableObject, CLLocationManage
         }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([.banner,.sound])
+        DispatchQueue.main.async {
+            completionHandler(self.notificationsMuted ? [] : [.banner,.sound])
+        }
     }
 }

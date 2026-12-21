@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>LSUIElement</key><true/>
+<key>NSLocationUsageDescription</key>
+<string>Dalam mode otomatis, Washol memeriksa lokasi saat dibuka, setiap 30 menit, dan saat Mac bangun. Layanan Apple mencari kota dan zona waktu untuk jadwal salat.</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Dalam mode otomatis, Washol memeriksa lokasi saat dibuka, setiap 30 menit, dan saat Mac bangun. Layanan Apple mencari kota dan zona waktu untuk jadwal salat.</string>
+</dict></plist>

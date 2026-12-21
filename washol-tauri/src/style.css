@@ -1,0 +1,141 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: transparent;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+* {box-sizing: border-box}
+html, body, #root {height: 100%; overflow: clip}
+body, h1, h2, ol, p {margin: 0}
+body {
+  font-size: var(--type-body);
+  line-height: var(--type-body-line);
+  font-weight: var(--type-body-weight);
+}
+main {
+  position: relative;
+  background: var(--canvas);
+  height: 100dvh;
+  overflow: auto;
+  padding: var(--space-5);
+  scroll-padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  overflow-wrap: anywhere;
+}
+header, footer, .heading, button, .search, .status {display: flex; align-items: center}
+header {gap: var(--space-2); margin-bottom: var(--space-3)}
+picture, img {display: block; width: var(--icon-logo); height: var(--icon-logo)}
+h1, .timer {font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif}
+h1 {
+  font-size: var(--type-title); line-height: var(--type-title-line);
+  font-weight: var(--type-title-weight); color: var(--wordmark); flex: 1;
+}
+h2, .hero strong {
+  font-size: var(--type-section); line-height: var(--type-section-line);
+  font-weight: var(--type-section-weight);
+}
+button, .hero>span {
+  font-family: inherit; font-size: var(--type-label); line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+button {
+  color: var(--brand); background: transparent; border: 0; cursor: pointer;
+  border-radius: var(--radius-medium);
+  min-width: var(--control-minimum); min-height: max(var(--control-minimum), var(--control-height));
+  padding: var(--space-1) var(--space-2); gap: var(--space-2); justify-content: center;
+}
+button.icon-only {min-width: var(--control-height); padding: var(--space-1)}
+.primary {color: var(--on-brand); background: var(--brand); padding: var(--space-2) var(--space-3)}
+button:hover {background: color-mix(in srgb, currentColor var(--feedback-hover), transparent)}
+button:active {background: color-mix(in srgb, currentColor var(--feedback-press), transparent)}
+.primary:hover {background: color-mix(in srgb, currentColor var(--feedback-hover), var(--brand))}
+.primary:active {background: color-mix(in srgb, currentColor var(--feedback-press), var(--brand))}
+button:focus-visible, input:focus-visible {outline: var(--border-focus) solid var(--focus); outline-offset: var(--border-focus)}
+button:disabled {color: var(--muted); background: var(--surface); cursor: wait}
+.icon {width: var(--icon-action); height: var(--icon-action); flex: none}
+.symbol {
+  display: inline-block; background: currentColor;
+  -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat;
+}
+li .icon, .location .icon, .search .icon {width: var(--icon-row); height: var(--icon-row)}
+.hero {
+  padding: var(--space-4); text-align: center;
+  display: grid; gap: var(--space-1); justify-items: center; align-content: center;
+  grid-template-columns: minmax(0,1fr); container-type: inline-size;
+  border-radius: var(--radius-large); background: var(--brand); color: var(--on-brand);
+}
+.timer {
+  font-size: min(var(--type-countdown), 21cqi); font-weight: var(--type-countdown-weight);
+  line-height: var(--type-countdown-line); white-space: nowrap;
+}
+.heading {justify-content: space-between; margin: var(--space-4) var(--space-1) var(--space-2); gap: var(--space-1); flex-wrap: wrap}
+.heading span, .status, small, dialog p, .note {
+  font-size: var(--type-caption); line-height: var(--type-caption-line);
+  font-weight: var(--type-caption-weight); color: var(--muted);
+}
+ol {list-style: none; padding: 0}
+li {
+  color: var(--schedule); font-weight: var(--type-label-weight);
+  padding: var(--space-2) var(--space-3); min-height: var(--row-height);
+  display: grid; grid-template-columns: auto 1fr auto auto; gap: var(--space-3);
+  align-items: center; border-radius: var(--radius-medium);
+}
+.past {color: var(--muted); font-weight: var(--type-body-weight)}
+.past time {color: var(--schedule)}
+.active {background: var(--brand-soft)}
+.active .status {color: inherit; font-weight: inherit}
+.cities button[aria-pressed=true]:not(:disabled) {
+  background: var(--brand-soft); color: var(--on-brand-soft); font-weight: var(--type-label-weight)
+}
+footer {
+  border-top: var(--border-hairline) solid var(--border); gap: var(--space-2);
+  padding-top: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap;
+}
+.location {margin-right: auto; max-width: 100%; text-align: left; flex: 1 1 9rem; justify-content: start}
+.location span {min-width: 0; overflow-wrap: anywhere}
+small {display: block}
+dialog {
+  width: calc(100% - 2 * var(--space-4)); max-height: calc(100% - 2 * var(--space-4));
+  background: var(--surface); border: 0; color: inherit; border-radius: var(--radius-large);
+  padding: var(--space-4); box-shadow: 0 var(--space-3) var(--space-8) #0002; overflow: auto;
+}
+dialog::backdrop {background: color-mix(in srgb, black 45%, transparent)}
+dialog .heading {margin: 0 0 var(--space-3)}
+dialog .primary {width: 100%}
+dialog p {margin: var(--space-2) 0 var(--space-3)}
+.search {position: relative; margin: var(--space-1) 0 var(--space-2)}
+.search .icon {position: absolute; left: var(--space-3); color: var(--muted)}
+.login {display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); cursor: pointer}
+.login input {width: var(--icon-row); height: var(--icon-row); accent-color: var(--brand); cursor: inherit}
+.search input {
+  width: 100%; font: inherit; border: var(--border-hairline) solid var(--outline);
+  border-radius: var(--radius-medium); background: var(--surface); color: inherit;
+  padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-8) + var(--space-1));
+  appearance: none; user-select: text;
+}
+input::placeholder {color: var(--muted)}
+.cities {overflow-y: auto; max-height: 46dvh; padding: var(--space-1); scroll-padding: var(--space-1)}
+.cities button {width: 100%; justify-content: space-between; font-size: var(--type-body); padding: var(--space-2)}
+.note {color: var(--warning); background: var(--warning-soft); padding: var(--space-3); border-radius: var(--radius-medium); margin-bottom: var(--space-3)}
+.note.error {color: var(--danger); background: var(--danger-soft)}
+.note p {color: inherit; margin: 0}
+.note button {color: inherit; text-decoration: underline; text-align: left; padding-inline: 0}
+.sr {position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+@media (prefers-reduced-motion: no-preference) {
+  button {transition: background-color var(--motion-feedback) ease-out}
+  .note {animation: reveal var(--motion-reveal) ease-out}
+  @keyframes reveal {from {opacity: .85} to {opacity: 1}}
+}
+@media (prefers-contrast: more) {
+  .status, .past, .heading span, small, dialog p {color: var(--text)}
+  li.active, button, .note {outline: var(--border-hairline) solid currentColor}
+  button:focus-visible {outline: var(--border-focus) solid var(--focus)}
+}
+@media (forced-colors: active) {.symbol {forced-color-adjust: none; background: CanvasText}}
+:root[data-scale]:not([data-scale="100"]) li.active {
+  grid-template-columns: auto minmax(0,1fr) auto;
+  row-gap: var(--space-1); column-gap: var(--space-2);
+}
+:root[data-scale]:not([data-scale="100"]) .active .status {grid-area: 2 / 2 / 3 / 4}
+:root[data-scale]:not([data-scale="100"]) .location {flex-basis: 100%}

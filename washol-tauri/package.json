@@ -1,0 +1,32 @@
+{
+  "name": "washol-tauri",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "mac": "tauri build --bundles app",
+    "mac:local": "tauri build --bundles app --features mac-local",
+    "postmac": "python3 scripts/check-mac.py",
+    "postmac:local": "python3 scripts/check-mac.py --local",
+    "design": "node scripts/design.mjs",
+    "design:check": "node scripts/design.mjs --check",
+    "prebuild": "npm run design:check",
+    "predev": "npm run design:check"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "react": "^19",
+    "react-dom": "^19",
+    "lucide-react": "^1.94.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "typescript": "^6",
+    "vite": "^8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
+  }
+}
