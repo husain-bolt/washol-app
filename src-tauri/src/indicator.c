@@ -13,7 +13,37 @@ static COLORREF color(unsigned rgb) {
     return RGB(rgb >> 16, rgb >> 8, rgb);
 }
 
+// The single indicator uses the same font for measuring and painting.
+static HFONT label_font;
+static UINT label_dpi;
+
+static int indicator_width(HWND window, const WCHAR *title, UINT dpi) {
+    if (!label_font || label_dpi != dpi) {
+        HFONT font = CreateFontW(-pixels(W_TYPE_LABEL, dpi),
+            0, 0, 0, W_TYPE_LABEL_WEIGHT, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+            DEFAULT_PITCH, L"Segoe UI");
+        if (!font) return 0;
+        if (label_font) DeleteObject(label_font);
+        label_font = font;
+        label_dpi = dpi;
+    }
+
+    HDC dc = GetDC(window);
+    if (!dc) return 0;
+    HGDIOBJ previous = SelectObject(dc, label_font);
+    SIZE size;
+    BOOL measured = GetTextExtentPoint32W(dc, title, lstrlenW(title), &size);
+    SelectObject(dc, previous);
+    ReleaseDC(window, dc);
+    return measured ? size.cx + 2 * pixels(W_INDICATOR_PADDING, dpi) : 0;
+}
+
 static LRESULT CALLBACK indicator_proc(HWND window, UINT message, WPARAM w, LPARAM l) {
+    if (message == WM_NCDESTROY && label_font) {
+        DeleteObject(label_font);
+        label_font = NULL;
+    }
     if (message == WM_TIMECHANGE ||
         (message == WM_POWERBROADCAST && w == PBT_APMRESUMEAUTOMATIC)) {
         washol_refresh_location();
@@ -25,17 +55,12 @@ static LRESULT CALLBACK indicator_proc(HWND window, UINT message, WPARAM w, LPAR
         HDC dc = BeginPaint(window, &paint);
         GetClientRect(window, &rect);
         GetWindowTextW(window, title, ARRAYSIZE(title));
-        HFONT font = CreateFontW(-pixels(W_TYPE_BODY, GetDpiForWindow(window)),
-            0, 0, 0, W_TYPE_LABEL_WEIGHT, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-            DEFAULT_PITCH, L"Segoe UI");
-        HGDIOBJ previous = SelectObject(dc, font);
+        HGDIOBJ previous = SelectObject(dc, label_font);
         SetBkColor(dc, color(W_INDICATOR_LIGHT));
         SetTextColor(dc, color(W_ON_INDICATOR_LIGHT));
         ExtTextOutW(dc, 0, 0, ETO_OPAQUE, &rect, NULL, 0, NULL);
         DrawTextW(dc, title, -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         SelectObject(dc, previous);
-        DeleteObject(font);
         EndPaint(window, &paint);
         return 0;
     }
@@ -69,14 +94,16 @@ void washol_indicator(const WCHAR *title) {
 
     UINT dpi = GetDpiForWindow(window);
     int margin = pixels(W_SPACE_2, dpi);
-    int width = pixels(148, dpi);
-    int height = pixels(W_CONTROL_HEIGHT, dpi);
+    int width = indicator_width(window, title, dpi);
+    if (!width) return;
+    int height = pixels(W_INDICATOR_HEIGHT, dpi);
     int left = work.right - margin - width;
     int top = work.bottom - margin - height;
     GetWindowRect(window, &current);
     if (current.right - current.left != width || current.bottom - current.top != height) {
-        HRGN pill = CreateRoundRectRgn(0, 0, width + 1, height + 1, height, height);
-        if (pill && !SetWindowRgn(window, pill, FALSE)) DeleteObject(pill);
+        int diameter = 2 * pixels(W_RADIUS_SMALL, dpi);
+        HRGN badge = CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter);
+        if (badge && !SetWindowRgn(window, badge, FALSE)) DeleteObject(badge);
     }
     SetWindowTextW(window, title);
     if (current.left != left || current.top != top || current.right != left + width ||
