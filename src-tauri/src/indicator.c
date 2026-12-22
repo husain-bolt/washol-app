@@ -17,6 +17,43 @@ static COLORREF color(unsigned rgb) {
 static HFONT label_font;
 static UINT label_dpi;
 
+// The badge lives on the UI thread. Only completed drags change its preferred position.
+static const WCHAR position_key[] = L"Software\\Washol";
+static const WCHAR position_value[] = L"IndicatorPosition";
+static POINT preferred;
+static BOOL positioned;
+static BOOL moving;
+static RECT drag_start;
+
+static void restore_position(void) {
+    DWORD size = sizeof(preferred);
+    positioned = RegGetValueW(HKEY_CURRENT_USER, position_key, position_value,
+        RRF_RT_REG_BINARY, NULL, &preferred, &size) == ERROR_SUCCESS &&
+        size == sizeof(preferred);
+}
+
+static POINT constrain(POINT point, RECT work, int width, int height) {
+    point.x = max(work.left, min(point.x, work.right - width));
+    point.y = max(work.top, min(point.y, work.bottom - height));
+    return point;
+}
+
+static void finish_drag(HWND window) {
+    RECT rect;
+    if (!GetWindowRect(window, &rect) ||
+        (rect.left == drag_start.left && rect.top == drag_start.top)) return;
+
+    MONITORINFO monitor = {sizeof(monitor)};
+    if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) return;
+    POINT origin = {rect.left, rect.top};
+    preferred = constrain(origin, monitor.rcWork, rect.right - rect.left, rect.bottom - rect.top);
+    positioned = TRUE;
+    SetWindowPos(window, NULL, preferred.x, preferred.y, 0, 0,
+        SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOZORDER);
+    RegSetKeyValueW(HKEY_CURRENT_USER, position_key, position_value,
+        REG_BINARY, &preferred, sizeof(preferred));
+}
+
 static int indicator_width(HWND window, const WCHAR *title, UINT dpi) {
     if (!label_font || label_dpi != dpi) {
         HFONT font = CreateFontW(-pixels(W_TYPE_LABEL, dpi),
@@ -40,6 +77,23 @@ static int indicator_width(HWND window, const WCHAR *title, UINT dpi) {
 }
 
 static LRESULT CALLBACK indicator_proc(HWND window, UINT message, WPARAM w, LPARAM l) {
+    // Let Windows handle dragging, including capture, Escape and monitor transitions.
+    switch (message) {
+    case WM_NCHITTEST:
+        return HTCAPTION;
+    case WM_MOUSEACTIVATE:
+        return MA_NOACTIVATE;
+    case WM_SETCURSOR:
+        SetCursor(LoadCursor(NULL, IDC_SIZEALL));
+        return TRUE;
+    case WM_ENTERSIZEMOVE:
+        moving = GetWindowRect(window, &drag_start);
+        return 0;
+    case WM_EXITSIZEMOVE:
+        if (moving) finish_drag(window);
+        moving = FALSE;
+        return 0;
+    }
     if (message == WM_NCDESTROY && label_font) {
         DeleteObject(label_font);
         label_font = NULL;
@@ -75,9 +129,11 @@ static HWND create_indicator(void) {
     cls.lpfnWndProc = indicator_proc;
     if (!RegisterClassW(&cls) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return NULL;
 
+    restore_position();
     HWND window = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE |
-        WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TRANSPARENT,
-        cls.lpszClassName, L"", WS_POPUP, 0, 0, 1, 1, NULL, NULL, cls.hInstance, NULL);
+        WS_EX_TOPMOST | WS_EX_LAYERED, cls.lpszClassName, L"", WS_POPUP,
+        positioned ? preferred.x : 0, positioned ? preferred.y : 0,
+        1, 1, NULL, NULL, cls.hInstance, NULL);
     if (window && !SetLayeredWindowAttributes(window, 0, 255, LWA_ALPHA)) {
         DestroyWindow(window);
         return NULL;
@@ -87,28 +143,37 @@ static HWND create_indicator(void) {
 
 void washol_indicator(const WCHAR *title) {
     static HWND window;
-    RECT work, current;
-    if (!SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0)) return;
     if (!IsWindow(window)) window = create_indicator();
     if (!window) return;
 
+    SetWindowTextW(window, title);
+    if (moving) {
+        InvalidateRect(window, NULL, FALSE);
+        return;
+    }
+
+    POINT primary = {0, 0};
+    HMONITOR screen = MonitorFromPoint(positioned ? preferred : primary, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO monitor = {sizeof(monitor)};
+    if (!GetMonitorInfoW(screen, &monitor)) return;
+    RECT work = monitor.rcWork;
     UINT dpi = GetDpiForWindow(window);
     int margin = pixels(W_SPACE_2, dpi);
     int width = indicator_width(window, title, dpi);
     if (!width) return;
     int height = pixels(W_INDICATOR_HEIGHT, dpi);
-    int left = work.right - margin - width;
-    int top = work.bottom - margin - height;
-    GetWindowRect(window, &current);
+    POINT bottom_right = {work.right - margin - width, work.bottom - margin - height};
+    POINT origin = constrain(positioned ? preferred : bottom_right, work, width, height);
+    RECT current;
+    if (!GetWindowRect(window, &current)) return;
     if (current.right - current.left != width || current.bottom - current.top != height) {
         int diameter = 2 * pixels(W_RADIUS_SMALL, dpi);
         HRGN badge = CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter);
         if (badge && !SetWindowRgn(window, badge, FALSE)) DeleteObject(badge);
     }
-    SetWindowTextW(window, title);
-    if (current.left != left || current.top != top || current.right != left + width ||
-        current.bottom != top + height || !IsWindowVisible(window)) {
-        SetWindowPos(window, HWND_TOPMOST, left, top, width, height,
+    if (current.left != origin.x || current.top != origin.y || current.right != origin.x + width ||
+        current.bottom != origin.y + height || !IsWindowVisible(window)) {
+        SetWindowPos(window, HWND_TOPMOST, origin.x, origin.y, width, height,
             SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
     InvalidateRect(window, NULL, FALSE);

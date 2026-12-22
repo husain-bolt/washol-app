@@ -5,7 +5,7 @@ fn main() {
         cc::Build::new()
             .file("src/indicator.c")
             .compile("washol_indicator");
-        for library in ["user32", "gdi32", "shell32"] {
+        for library in ["user32", "gdi32", "shell32", "advapi32"] {
             println!("cargo:rustc-link-lib={library}");
         }
     }

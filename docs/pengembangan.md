@@ -100,7 +100,9 @@ Klik nama kota dan pilih **Gunakan lokasi laptop**. Washol menghitung jadwal dar
 
 - **Given** izin lokasi tersedia, **When** pengguna memilih lokasi laptop, **Then** panel menampilkan mode otomatis, zona waktu Windows, dan jadwal untuk koordinat laptop. Buka ulang Washol untuk memeriksa pilihan tersimpan.
 - **Given** akses lokasi ditolak, **When** pengguna meminta lokasi, **Then** jadwal sebelumnya tetap tersedia, pengguna bisa membuka pengaturan lokasi Windows atau memilih kota manual.
-- **Given** panel disembunyikan, **When** pengguna bekerja di aplikasi lain, **Then** indikator hijau di atas taskbar layar utama menampilkan nama salat dan hitung mundur setiap detik. Klik di area indikator diteruskan ke aplikasi di bawahnya.
+- **Given** posisi belum diatur, **When** panel disembunyikan, **Then** indikator hijau menampilkan nama salat dan hitung mundur di kanan bawah layar utama.
+- **Given** indikator terlihat, **When** pengguna menahan tombol kiri pada indikator, menyeretnya, lalu melepasnya, **Then** indikator menetap di posisi pilihan selama hitung mundur berjalan dan setelah Washol dibuka ulang. Area hijau menerima klik untuk menyeret indikator.
+- **Given** indikator dilepas di tepi layar atau monitor dilepas, **When** posisi diperbarui, **Then** seluruh indikator terlihat di area kerja monitor yang tersedia.
 - **Given** pengguna memilih kota lain, **When** hitung mundur diperbarui, **Then** indikator dan panel mengikuti jadwal baru yang sama, termasuk Subuh besok setelah Isya.
 
 Pengingat salat dan buka saat masuk masih memakai integrasi macOS.

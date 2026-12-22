@@ -1,3 +1,5 @@
+param([switch] $TestDrag)
+
 $ErrorActionPreference = 'Stop'
 
 Add-Type @'
@@ -18,6 +20,14 @@ public static class WasholWindow {
     private static extern uint GetDpiForWindow(IntPtr window);
     [DllImport("user32.dll")]
     private static extern bool GetClientRect(IntPtr window, out Rect rect);
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr window, out Rect rect);
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLongW(IntPtr window, int index);
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
 
@@ -26,6 +36,28 @@ public static class WasholWindow {
         int height = (int)Math.Round(20 * dpi / 96.0, MidpointRounding.AwayFromZero);
         if (dpi == 0 || !GetClientRect(window, out Rect rect) || rect.Bottom != height)
             throw new Exception("Tinggi indikator tidak sesuai dengan skala layar.");
+    }
+
+    public static void SimulateDrag(IntPtr window, int x, int y) {
+        if (!GetWindowRect(window, out Rect rect)) throw new Exception("Posisi awal tidak tersedia.");
+        int center = ((rect.Top + rect.Bottom) / 2 << 16) | ((rect.Left + rect.Right) / 2 & 0xffff);
+        // The badge must accept pointer input and report HTCAPTION for native dragging.
+        if ((GetWindowLongW(window, -20) & 0x20) != 0 ||
+            SendMessageW(window, 0x0084, IntPtr.Zero, (IntPtr)center).ToInt32() != 2)
+            throw new Exception("Indikator tidak menerima seretan.");
+
+        SendMessageW(window, 0x0231, IntPtr.Zero, IntPtr.Zero); // WM_ENTERSIZEMOVE
+        try {
+            if (!SetWindowPos(window, IntPtr.Zero, x, y, 0, 0, 0x0015))
+                throw new Exception("Gagal memindahkan indikator.");
+        } finally {
+            SendMessageW(window, 0x0232, IntPtr.Zero, IntPtr.Zero); // WM_EXITSIZEMOVE
+        }
+    }
+
+    public static void CheckPosition(IntPtr window, int x, int y) {
+        if (!GetWindowRect(window, out Rect rect) || rect.Left != x || rect.Top != y)
+            throw new Exception("Posisi indikator berubah.");
     }
 
     [DllImport("user32.dll")]
@@ -43,29 +75,42 @@ function Get-WasholCountdown([IntPtr] $Window) {
     return $text.ToString()
 }
 
-$release = 'src-tauri/target/x86_64-pc-windows-msvc/release'
-$app = Start-Process -FilePath "$release/Washol.exe" -PassThru
-try {
+function Wait-WasholWindow($Process) {
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     do {
         Start-Sleep -Milliseconds 250
-        if ($app.HasExited) { throw 'Washol berhenti saat dibuka.' }
+        if ($Process.HasExited) { throw 'Washol berhenti saat dibuka.' }
         $panel = [WasholWindow]::Panel()
         $badge = [WasholWindow]::Badge()
         if ([DateTime]::UtcNow -gt $deadline) { throw 'Panel atau indikator belum muncul.' }
     } until ([WasholWindow]::IsWindowVisible($panel) -and [WasholWindow]::IsWindowVisible($badge))
+    return $panel, $badge
+}
 
+$release = 'src-tauri/target/x86_64-pc-windows-msvc/release'
+$app = Start-Process -FilePath "$release/Washol.exe" -PassThru
+try {
+    $panel, $badge = Wait-WasholWindow $app
     # WM_CLOSE mengikuti alur sembunyikan panel milik Washol.
     if (![WasholWindow]::PostMessage($panel, 0x0010, 0, 0)) { throw 'Panel gagal ditutup.' }
     Start-Sleep -Seconds 1
     $before = Get-WasholCountdown $badge
     [WasholWindow]::CheckSize($badge)
+    if ($TestDrag) { [WasholWindow]::SimulateDrag($badge, 125, 150) }
     Start-Sleep -Seconds 3
     $after = Get-WasholCountdown $badge
     if ([WasholWindow]::IsWindowVisible($panel) -or $before -eq $after) {
         throw 'Hitung mundur tidak berjalan mandiri saat panel disembunyikan.'
     }
     Write-Output "$before → $after"
+    if ($TestDrag) {
+        [WasholWindow]::CheckPosition($badge, 125, 150)
+        Stop-Process -Id $app.Id
+        $app.WaitForExit()
+        $app = Start-Process -FilePath "$release/Washol.exe" -PassThru
+        $panel, $badge = Wait-WasholWindow $app
+        [WasholWindow]::CheckPosition($badge, 125, 150)
+    }
 } finally {
     if (!$app.HasExited) { Stop-Process -Id $app.Id }
 }
