@@ -106,8 +106,8 @@ Untuk Reduce Motion, hapus gerakan dekoratif, hindari shimmer dan transisi posis
 
 | Komponen | Anatomi dan varian | Perilaku dan semantik |
 | --- | --- | --- |
-| Kartu salat berikutnya | Nama salat, jam adzan, hitung mundur tabular, label “menuju adzan”. Varian hari ini dan besok. Radius 20, ruang dalam 16–24. | Kartu bersifat informatif. Baca nama, tanggal relatif, jam, lalu durasi sebagai satu konteks. Ketika salat berganti, perbarui kartu dan sorotan baris bersamaan. |
-| Daftar harian | Judul “Jadwal Adzan”, tanggal lokal, lima baris. Tiap baris berisi ikon, nama, status, dan jam tabular rata kanan. Jarak ikon 12. | Urutkan kronologis. Nama dan jam mendatang memakai semibold dan warna `schedule`. Pertahankan latar `brand-soft` dan label “Berikutnya” pada salat terdekat hari ini. Setelah waktunya lewat, nama dan jam menjadi reguler. Jam tetap memakai `schedule`, sedangkan ikon, nama dan centang memakai `muted`. |
+| Kartu salat berikutnya | Nama salat, jam adzan, hitung mundur tabular, sumber jadwal atau label “Perkiraan”. Varian hari ini dan besok. Radius 20, ruang dalam 16–24. | Kartu bersifat informatif. Baca nama, tanggal relatif, jam, lalu durasi sebagai satu konteks. Ketika salat berganti, perbarui kartu dan sorotan baris bersamaan. |
+| Daftar harian | Judul “Jadwal salat”, tanggal lokal, lima baris. Tiap baris berisi ikon, nama, status, dan jam tabular rata kanan. Jarak ikon 12. | Urutkan kronologis. Nama dan jam mendatang memakai semibold dan warna `schedule`. Pertahankan latar `brand-soft` dan label “Berikutnya” pada salat terdekat hari ini. Setelah waktunya lewat, nama dan jam menjadi reguler. Jam tetap memakai `schedule`, sedangkan ikon, nama dan centang memakai `muted`. |
 | Indikator menu bar | Nama salat dan hitung mundur dalam badge. Tinggi visual acuan 20 pt dan radius 6 pt. Gunakan “Washol” saat jadwal belum tersedia. | Kontrol membuka atau menutup panel. Beri nama aksi dan nilai status yang dapat dibaca saat fokus. Jaga tinggi dan lebar digit stabil. |
 | Indikator Touch Bar | App Controls tampil saat panel aktif dan memuat salat, hitung mundur, dan jam. Control Strip memuat nama salat dan jam pada dua baris. Gunakan “Washol” saat jadwal belum tersedia. | Ketuk untuk menukar visibilitas panel. Control Strip adalah integrasi opsional yang bergantung pada perangkat dan macOS serta memakai API privat. Permukaan utama menyediakan jadwal lengkap. |
 
@@ -137,7 +137,7 @@ Mulai dari `brand` dan `on-brand` untuk tombol utama, `surface` dengan `outline`
 
 ### Waktu, bahasa, dan tanggal
 
-Gunakan Bahasa Indonesia dan kalimat singkat. Urutan salat adalah **Subuh, Zuhur, Asar, Magrib, Isya**. Tulis jam jadwal dalam format 24 jam `HH:mm` dan hitung mundur visual dalam `HH:mm:ss`. Bacaan durasi menyebut satuan, misalnya “2 jam 14 menit menuju adzan Asar”. Jadwal tetap diberi konteks sebagai perkiraan.
+Gunakan Bahasa Indonesia dan kalimat singkat. Urutan salat adalah **Subuh, Zuhur, Asar, Magrib, Isya**. Tulis jam jadwal dalam format 24 jam `HH:mm` dan hitung mundur visual dalam `HH:mm:ss`. Bacaan durasi menyebut satuan, misalnya “2 jam 14 menit menuju Asar”. Tampilkan “Kementerian Agama Republik Indonesia” untuk jadwal SIHAT dan “Perkiraan” untuk hitungan lokal. Jika sumber Subuh besok berbeda, beri label tersendiri pada daftar hari ini.
 
 Gunakan zona waktu lokasi untuk jam dan tanggal ketika tersedia, serta zona perangkat saat zona lokasi belum diketahui. Ketika yang berikutnya jatuh pada hari berikutnya, tulis “Subuh besok pukul 04:39”. Pertahankan tanggal dan daftar hari ini sampai hari berganti menurut zona jadwal. Setelah tengah malam, bangun ulang daftar dan sorotan. Saat waktu tiba, lanjutkan ke salat berikutnya tanpa hitung mundur negatif.
 
@@ -156,7 +156,7 @@ Gunakan zona waktu lokasi untuk jam dan tanggal ketika tersedia, serta zona pera
 
 ### Notifikasi salat
 
-Beri judul dengan nama salat, seperti “Waktu Asar”, lalu tulis konteks waktu, seperti “Sudah masuk waktu salat Asar • 15:10”. Gunakan kanal notifikasi sistem dan hormati preferensi pengguna. Pertahankan akses ke jadwal ketika izin ditolak atau notifikasi dibisukan. Saat notifikasi memberi jalan ke aplikasi, arahkan pengguna ke jadwal.
+Beri judul dengan nama salat, seperti “Pengingat Asar”, lalu tulis konteks waktu, seperti “15:10 • Asar • Perkiraan” atau “15:10 • Asar • Kementerian Agama Republik Indonesia”. Gunakan kanal notifikasi sistem dan hormati preferensi pengguna. Pertahankan akses ke jadwal ketika izin ditolak atau notifikasi dibisukan. Saat notifikasi memberi jalan ke aplikasi, arahkan pengguna ke jadwal.
 
 ## Panduan platform
 

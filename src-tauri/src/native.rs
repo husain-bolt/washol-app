@@ -28,7 +28,10 @@ mod apple {
         let text = CString::new(title.as_str()).unwrap();
         let name = CString::new(prayer.map_or("Washol", |p| p.name)).unwrap();
         let time = CString::new(prayer.map_or("", |p| p.time.as_str())).unwrap();
-        let tooltip = format!("Washol · {title}");
+        let tooltip = prayer.map_or_else(
+            || title.clone(),
+            |p| format!("Washol · {title} · {}", p.source()),
+        );
         // with_inner_tray_icon executes on the main thread and owns the item throughout this call.
         let updated = tray.with_inner_tray_icon(move |inner| {
             unsafe { washol_touch(text.as_ptr(), name.as_ptr(), time.as_ptr()) };

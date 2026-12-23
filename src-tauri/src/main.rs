@@ -2,6 +2,7 @@
 mod native;
 mod refresh;
 mod schedule;
+mod sihat;
 
 use chrono::{NaiveDate, Utc};
 use schedule::{city, countdown, next, Place, Prayer, CITIES};
@@ -32,6 +33,7 @@ struct Model {
     today: Vec<Prayer>,
     tomorrow: Vec<Prayer>,
     warning: Option<String>,
+    fallback: bool,
 }
 struct Shared {
     model: Mutex<Model>,
@@ -75,7 +77,40 @@ fn login_settings() {
 }
 
 impl Model {
-    fn new(settings: Settings) -> Result<Self, String> {
+    fn load(file: std::io::Result<Vec<u8>>) -> Self {
+        let fallback = match file {
+            Ok(bytes) => {
+                if let Some(model) = serde_json::from_slice(&bytes)
+                    .ok()
+                    .and_then(|s| Self::new(s).ok())
+                {
+                    return model;
+                }
+                true
+            }
+            Err(error) => error.kind() != std::io::ErrorKind::NotFound,
+        };
+        let mut model = Self::new(Settings {
+            place: city(0).unwrap(),
+            alerts: false,
+        })
+        .unwrap();
+        model.fallback = fallback;
+        model
+    }
+
+    fn new(mut settings: Settings) -> Result<Self, String> {
+        // Legacy manual selections still have to pass the point and zone checks below.
+        if !settings.place.automatic && settings.place.name == "Jakarta" {
+            settings.place.name = "Jakarta Pusat".into();
+        }
+        if settings.place.name.trim().is_empty() {
+            return Err("Nama lokasi tidak tersedia.".into());
+        }
+        let place = &settings.place;
+        if !place.automatic && sihat::city_index(place).is_none() {
+            return Err("Data kota tidak sesuai. Pilih ulang lokasi.".into());
+        }
         let date = settings
             .place
             .date(Utc::now())
@@ -94,6 +129,7 @@ impl Model {
             today,
             tomorrow,
             warning: None,
+            fallback: false,
         })
     }
     fn save(&self, path: &PathBuf) -> Result<(), String> {
@@ -150,16 +186,20 @@ async fn alerts_denied() -> Option<bool> {
 fn snapshot(state: State<Shared>) -> serde_json::Value {
     let location_error = state.refresh.lock().unwrap().error.clone();
     let m = state.model.lock().unwrap();
-    let now = Utc::now().timestamp();
+    let instant = Utc::now();
+    let now = instant.timestamp();
     let prayer = next(&m.today, &m.tomorrow, now);
+    let place = &m.settings.place;
+    let region = sihat::SCHEDULES.name(place);
     serde_json::json!({
-        "city":m.settings.place.name, "automatic":m.settings.place.automatic,
+        "fallback":m.fallback, "stale":m.settings.place.date(instant) != Some(m.date),
+        "city":region.as_ref().unwrap_or(&place.name), "automatic":place.automatic,
         "zone":m.settings.place.zone, "alerts":m.settings.alerts,
         "mac":cfg!(target_os="macos"), "windows":cfg!(windows),
         "today":m.today, "now":now,
         "next":prayer,"warning":m.warning,
         "locationError": location_error,
-        "cities":CITIES.iter().map(|c|c.0).collect::<Vec<_>>()
+        "cities":CITIES.iter().map(|c|sihat::region_name(c.0)).collect::<Vec<_>>()
     })
 }
 
@@ -168,7 +208,13 @@ fn update(shared: &Shared, action: &str, index: Option<usize>) -> Result<(), Str
         .updating
         .try_lock()
         .map_err(|_| "Masih memperbarui jadwal.")?;
-    let mut settings = shared.model.lock().unwrap().settings.clone();
+    let (mut settings, fallback) = {
+        let m = shared.model.lock().unwrap();
+        (m.settings.clone(), m.fallback)
+    };
+    if fallback && action == "alerts" {
+        return Err("Pilih lokasi jadwal terlebih dahulu.".into());
+    }
     match action {
         "locate" => settings.place = native::locate(true)?,
         "city" => settings.place = index.and_then(city).ok_or("Kota tidak tersedia.")?,
@@ -177,6 +223,7 @@ fn update(shared: &Shared, action: &str, index: Option<usize>) -> Result<(), Str
         _ => return Err("Pilihan tidak tersedia.".into()),
     }
     let mut model = Model::new(settings)?;
+    model.fallback = fallback && action == "midnight";
     if matches!(action, "locate" | "city") {
         shared
             .refresh
@@ -193,7 +240,12 @@ fn update(shared: &Shared, action: &str, index: Option<usize>) -> Result<(), Str
             model.warning = Some(message);
         }
     }
-    let saved = model.save(&shared.path);
+    // Rolling the date never changes preferences. Keep a damaged file recoverable.
+    let saved = if action == "midnight" {
+        Ok(())
+    } else {
+        model.save(&shared.path)
+    };
     *shared.model.lock().unwrap() = model;
     saved
 }
@@ -302,6 +354,9 @@ fn tick(app: &AppHandle) -> (String, Option<Prayer>) {
         return ("Washol".into(), None);
     }
     let model = state.model.lock().unwrap();
+    if model.fallback || model.settings.place.date(now) != Some(model.date) {
+        return ("Washol".into(), None);
+    }
     let prayer = next(&model.today, &model.tomorrow, now.timestamp());
     let title = prayer
         .as_ref()
@@ -353,17 +408,7 @@ fn main() {
             let dir = app.path().app_config_dir()?;
             fs::create_dir_all(&dir)?;
             let path = dir.join("settings.json");
-            let model = fs::read(&path)
-                .ok()
-                .and_then(|v| serde_json::from_slice(&v).ok())
-                .and_then(|s| Model::new(s).ok())
-                .unwrap_or_else(|| {
-                    Model::new(Settings {
-                        place: city(0).unwrap(),
-                        alerts: false,
-                    })
-                    .unwrap()
-                });
+            let model = Model::load(fs::read(&path));
             app.manage(Shared {
                 refresh: Mutex::new(refresh::Refresh::new(
                     model.settings.place.automatic,
@@ -411,9 +456,16 @@ fn main() {
             let handle = app.handle().clone();
             std::thread::spawn(move || {
                 let state = handle.state::<Shared>();
-                let enabled = state.model.lock().unwrap().settings.alerts;
+                let (enabled, fallback) = {
+                    let model = state.model.lock().unwrap();
+                    (model.settings.alerts, model.fallback)
+                };
                 if !state.checking.load(Ordering::Acquire) {
-                    if enabled {
+                    if fallback {
+                        // A previous location's reminders can outlive the app process.
+                        #[cfg(target_os = "macos")]
+                        let _ = native::alerts(None);
+                    } else if enabled {
                         let _ = update(&state, "midnight", None);
                     } else if cfg!(target_os = "macos")
                         && std::env::args().any(|arg| arg == "--enable-alerts")
@@ -429,7 +481,12 @@ fn main() {
                     #[cfg(windows)]
                     native::badge(&handle, &title);
                     #[cfg(not(target_os = "macos"))]
-                    let _ = tray.set_tooltip(Some(&title));
+                    {
+                        let tooltip = _prayer
+                            .as_ref()
+                            .map_or_else(|| title.clone(), |p| format!("{title} · {}", p.source()));
+                        let _ = tray.set_tooltip(Some(tooltip));
+                    }
                     if panel.is_visible().unwrap_or(false) {
                         let _ = panel.emit("washol-tick", ());
                     }
@@ -522,4 +579,75 @@ fn run_mac_checks(window: WebviewWindow) {
             eprintln!("Washol checks=done");
         });
     });
+}
+
+#[cfg(test)]
+mod settings_tests {
+    use super::*;
+
+    #[test]
+    fn missing_settings_are_distinct_from_unreadable_ones() {
+        let first = Model::load(Err(std::io::ErrorKind::NotFound.into()));
+        assert_eq!(first.settings.place.name, "Jakarta Pusat");
+        assert!(!first.fallback);
+        for invalid in [
+            Ok(b"{".to_vec()),
+            Err(std::io::ErrorKind::PermissionDenied.into()),
+        ] {
+            let model = Model::load(invalid);
+            assert!(model.fallback);
+            assert!(!model.settings.alerts);
+        }
+    }
+
+    #[test]
+    fn legacy_jakarta_only_migrates_the_original_manual_point() {
+        let mut settings = Settings {
+            place: city(0).unwrap(),
+            alerts: true,
+        };
+        settings.place.name = "Jakarta".into();
+        let load = |s: &Settings| Model::load(serde_json::to_vec(s).map_err(Into::into));
+        let model = load(&settings);
+        assert!(model.settings.alerts && !model.fallback);
+        assert_eq!(
+            sihat::SCHEDULES.name(&model.settings.place).as_deref(),
+            Some("Kota Administrasi Jakarta Pusat")
+        );
+        settings.place.lon += 0.01;
+        assert!(load(&settings).fallback);
+        settings.place.automatic = true;
+        let model = load(&settings);
+        assert!(!model.fallback);
+        assert_eq!(model.settings.place.name, "Jakarta");
+        assert!(sihat::SCHEDULES.name(&model.settings.place).is_none());
+    }
+
+    #[test]
+    fn manual_cities_round_trip_and_mismatches_require_confirmation() {
+        let load = |s: &Settings| Model::load(serde_json::to_vec(s).map_err(Into::into));
+        for (index, &(name, _, _, zone)) in CITIES.iter().enumerate() {
+            let settings = Settings {
+                place: city(index).unwrap(),
+                alerts: false,
+            };
+            let model = load(&settings);
+            assert!(!model.fallback);
+            assert_eq!(model.settings.place.name, name);
+            assert_eq!(model.settings.place.zone, zone);
+        }
+        let mut settings = Settings {
+            place: city(0).unwrap(),
+            alerts: false,
+        };
+        settings.place.zone = "Asia/Jayapura".into();
+        assert!(load(&settings).fallback);
+        settings.place = city(0).unwrap();
+        settings.place.name = "Bandung".into();
+        assert!(load(&settings).fallback);
+        settings.place.automatic = true;
+        assert!(!load(&settings).fallback);
+        settings.place.lon = 999.;
+        assert!(load(&settings).fallback);
+    }
 }

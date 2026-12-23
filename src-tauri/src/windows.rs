@@ -82,5 +82,6 @@ fn read_location() -> Result<Place, String> {
         lon: position.Longitude,
         zone,
         automatic: true,
+        municipality: None,
     })
 }

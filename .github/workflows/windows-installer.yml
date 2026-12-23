@@ -3,7 +3,7 @@ name: Build Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, ci/windows-local-schedule-20261223]
     paths: [.github/workflows/windows-installer.yml]
 
 permissions:
@@ -35,14 +35,23 @@ jobs:
       - name: Uji design system
         run: py -3 design-system/washol/test_design.py
 
+      - name: Pastikan build uji memakai perhitungan lokal
+        run: |
+          $bundle = Get-Content -Raw 'src-tauri/data/sihat.json' | ConvertFrom-Json -AsHashtable
+          if ($bundle.Count -ne 0) { throw 'Paket SIHAT harus kosong untuk build uji lokal.' }
+        if: github.ref_name == 'ci/windows-local-schedule-20261223'
+
       - name: Buat installer NSIS x64
         run: npm run win -- --target x86_64-pc-windows-msvc --ci -- --locked
 
       - name: Jalankan tes Rust di Windows x64
         run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
-      - name: Uji ukuran, hitung mundur, dan posisi indikator setelah digeser
-        run: ./scripts/check-windows.ps1 -TestDrag
+      - name: Pasang installer dan uji indikator dari aplikasi terpasang
+        run: |
+          $installers = @(Get-ChildItem 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe')
+          if ($installers.Count -ne 1) { throw "Diharapkan 1 installer, ditemukan $($installers.Count)." }
+          ./scripts/check-windows.ps1 -Installer $installers[0].FullName -TestDrag
 
       - name: Unggah installer
         uses: actions/upload-artifact@v7

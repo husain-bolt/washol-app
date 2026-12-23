@@ -18,7 +18,7 @@ main {
   background: var(--canvas);
   height: 100dvh;
   overflow: auto;
-  padding: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   scroll-padding: var(--space-5);
   border-radius: var(--radius-panel);
   overflow-wrap: anywhere;
@@ -95,6 +95,10 @@ footer {
 .location {margin-right: auto; max-width: 100%; text-align: left; flex: 1 1 9rem; justify-content: start}
 .location span {min-width: 0; overflow-wrap: anywhere}
 small {display: block}
+.day-source {margin: 0 var(--space-1) var(--space-2)}
+main:has(.day-source) {padding-block: var(--space-3)}
+main:has(.day-source) .hero {padding-block: var(--space-3)}
+.heading:has(+ .day-source) {margin-block: var(--space-2) var(--space-1)}
 dialog {
   width: calc(100% - 2 * var(--space-4)); max-height: calc(100% - 2 * var(--space-4));
   background: var(--surface); border: 0; color: inherit; border-radius: var(--radius-large);
