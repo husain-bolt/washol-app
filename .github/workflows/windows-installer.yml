@@ -45,9 +45,6 @@ jobs:
         id: nsis
         run: npm run win -- --target x86_64-pc-windows-msvc --ci -- --locked
 
-      - name: Jalankan tes Rust di Windows x64
-        run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
-
       - name: Pasang installer dan uji indikator dari aplikasi terpasang
         run: |
           try {
@@ -59,6 +56,9 @@ jobs:
             Write-Output "::error title=Uji installer Washol::$message"
             throw
           }
+
+      - name: Jalankan tes Rust di Windows x64
+        run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
       - name: Unggah installer
         if: ${{ !cancelled() && steps.nsis.outcome == 'success' }}
