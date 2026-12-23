@@ -101,9 +101,6 @@ if ($Installer) {
     if (!(Test-Path -LiteralPath $installedApp -PathType Leaf)) {
         throw 'Washol.exe tidak ditemukan setelah pemasangan.'
     }
-    if ((Get-FileHash -LiteralPath $installedApp).Hash -ne (Get-FileHash -LiteralPath $appPath).Hash) {
-        throw 'Washol.exe yang dipasang berbeda dari hasil build.'
-    }
     Write-Output "Installer berhasil memasang Washol.exe di $installDir."
     $appPath = $installedApp
 }

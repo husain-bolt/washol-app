@@ -58,6 +58,7 @@ jobs:
           }
 
       - name: Jalankan tes Rust di Windows x64
+        if: ${{ !cancelled() && steps.nsis.outcome == 'success' }}
         run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
       - name: Unggah installer
