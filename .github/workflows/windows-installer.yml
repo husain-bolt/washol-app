@@ -42,6 +42,7 @@ jobs:
         if: github.ref_name == 'ci/windows-local-schedule-20261223'
 
       - name: Buat installer NSIS x64
+        id: nsis
         run: npm run win -- --target x86_64-pc-windows-msvc --ci -- --locked
 
       - name: Jalankan tes Rust di Windows x64
@@ -49,11 +50,18 @@ jobs:
 
       - name: Pasang installer dan uji indikator dari aplikasi terpasang
         run: |
-          $installers = @(Get-ChildItem 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe')
-          if ($installers.Count -ne 1) { throw "Diharapkan 1 installer, ditemukan $($installers.Count)." }
-          ./scripts/check-windows.ps1 -Installer $installers[0].FullName -TestDrag
+          try {
+            $installers = @(Get-ChildItem 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe')
+            if ($installers.Count -ne 1) { throw "Diharapkan 1 installer, ditemukan $($installers.Count)." }
+            ./scripts/check-windows.ps1 -Installer $installers[0].FullName -TestDrag
+          } catch {
+            $message = $_.Exception.ToString().Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=Uji installer Washol::$message"
+            throw
+          }
 
       - name: Unggah installer
+        if: ${{ !cancelled() && steps.nsis.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: Washol-Windows-x64
