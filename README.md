@@ -2,7 +2,7 @@
 
 Washol menggunakan Tauri 2. Kode versi Swift dan alat migrasinya tersedia di [arsip Swift](https://github.com/husain-bolt/washol-app/tree/legacy/swift).
 
-Cari **Washol** di Launchpad atau buka **~/Applications/Washol.app** di Mac Apple Silicon dengan macOS 14 atau lebih baru. Izinkan Lokasi dan Notifikasi. Jika panel tertutup saat izin muncul, klik Washol di menu bar. Menu bar menampilkan hitung mundur hijau dengan teks putih. Saat Washol aktif, Touch Bar menampilkan hitung mundur dan jam adzan berikutnya.
+Cari **Washol** di Launchpad atau buka **/Applications/Washol.app** di Mac Apple Silicon dengan macOS 14 atau lebih baru. Izinkan Lokasi dan Notifikasi. Jika panel tertutup saat izin muncul, klik Washol di menu bar. Menu bar menampilkan hitung mundur hijau dengan teks putih. Saat Washol aktif, Touch Bar menampilkan hitung mundur dan jam adzan berikutnya.
 
 Untuk melihat nama salat dan jam adzan saat memakai aplikasi lain, pilih Pengaturan Sistem → Papan Ketik → Pengaturan Touch Bar → App Controls dan aktifkan Show Control Strip. Ketuk indikator hijau untuk membuka widget. Build lokal memakai API privat macOS untuk Control Strip. Build standar hanya menyediakan App Controls. Ketersediaannya bergantung pada versi macOS dan mode Touch Bar. Indikator tidak tampil saat Washol ditutup, saat Control Strip tersembunyi, atau ketika tombol fungsi mengambil alih Touch Bar.
 
@@ -12,7 +12,7 @@ Klik tanda minus, tekan ⌘M atau klik di luar panel untuk kembali ke menu bar. 
 
 Aktifkan **Buka saat masuk ke Mac** melalui ikon roda gigi di panel. Kelola lewat Pengaturan Sistem → Umum → Item Masuk & Ekstensi → Buka Saat Masuk. Jika kamu memilih Keluar, aplikasi tetap tertutup sampai dibuka manual atau kamu masuk kembali.
 
-Untuk mengaktifkannya lewat Terminal, jalankan `"$HOME/Applications/Washol.app/Contents/MacOS/Washol" --enable-login`. Gunakan `--login-status` untuk memeriksa status tanpa mengubahnya.
+Untuk mengaktifkannya lewat Terminal, jalankan `"/Applications/Washol.app/Contents/MacOS/Washol" --enable-login`. Gunakan `--login-status` untuk memeriksa status tanpa mengubahnya.
 
 ## Cara kerja
 
@@ -26,13 +26,13 @@ Notifikasi lokal dijadwalkan untuk hari ini dan hingga 11 hari berikutnya. Meski
 
 [Buka dokumentasi visual](design-system/washol/preview.html) di browser untuk melihat contoh komponen dan membandingkan tema terang dan gelap. [Baca spesifikasi Markdown](design-system/washol/MASTER.md) untuk menerapkan standar Washol pada desktop dan mobile.
 
-## Build
+## Instalasi dan pembaruan di Mac
 
-Jalankan perintah berikut dari direktori utama proyek di Mac.
+Pilih **Keluar** di panel Washol sebelum memperbarui. Dari direktori utama proyek, jalankan perintah berikut untuk memasang varian standar di `/Applications/Washol.app`.
 
 ```sh
 npm ci
-npm run mac
+npm run mac:install
 ```
 
-Gunakan `npm run mac:local` untuk paket lokal dengan Control Strip. Lihat [panduan build, pengujian, dan migrasi](docs/pengembangan.md).
+Untuk varian lokal dengan Control Strip, gunakan `npm run mac:install:local`. Kedua varian memakai lokasi yang sama dan membuka Washol setelah instalasi. Perintah `npm run mac` dan `npm run mac:local` hanya membuat dan memeriksa paket. Lihat [panduan build, pengujian, dan migrasi](docs/pengembangan.md).

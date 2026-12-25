@@ -36,16 +36,33 @@ python3 design-system/washol/test_design.py
 npm run build
 cargo test --manifest-path src-tauri/Cargo.toml --release
 npm run mac
-open "src-tauri/target/release/bundle/macos/Washol.app"
+python3 -B scripts/test_install_mac.py
 ```
 
 Gunakan `npm run tauri -- dev` untuk mengembangkan panel. Uji izin lewat paket aplikasi. Kedua varian Mac menyertakan [hak akses lokasi](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.personal-information.location) dari `src-tauri/Entitlements.plist` serta penjelasan izin dari `Info.plist`. Tanda tangan ad hoc hanya untuk uji lokal.
 
+### Instalasi dan pembaruan macOS
+
+Pasang satu varian Washol di `/Applications/Washol.app`. Pilih **Keluar** di panel, lalu jalankan salah satu perintah berikut dari direktori utama proyek dengan akun yang bisa menulis ke `/Applications`.
+
+- `npm run mac:install` membuat dan memasang paket standar.
+- `npm run mac:install:local` membuat dan memasang paket lokal dengan Control Strip.
+
+Kedua perintah memeriksa paket, memasangnya di lokasi yang sama, lalu membuka Washol. Jika ada satu instalasi Tauri di `~/Applications/Washol.app`, pemasang memindahkannya sebelum menukar paket. Jika ada dua instalasi atau prototipe lama, periksa dan pindahkan salinan yang tidak dipakai ke luar kedua folder Applications terlebih dahulu. Pengaturan tetap di direktori Application Support pengguna.
+
+Untuk membuat paket saja, jalankan `npm run mac` atau `npm run mac:local`. Uji instalasi dengan `python3 -B scripts/test_install_mac.py` setelah build. Pengujian menggunakan folder sementara.
+
+| Given | When | Then |
+| --- | --- | --- |
+| Washol hanya ada di folder Applications pengguna | Pemasangan berhasil | Satu paket tersisa di `/Applications/Washol.app`. |
+| Washol sudah terpasang di /Applications | Varian dipasang ulang atau diganti | Paket diganti di lokasi yang sama. |
+| Washol masih aktif, identitas paket berbeda, atau ada dua instalasi | Pembaruan dimulai | Pemasang berhenti sebelum mengganti paket. |
+
 ### Migrasi Mac dari versi Swift
 
-Cadangkan kedua aplikasi dan pengaturan sebelum mengganti paket. Tutup aplikasi lama, jalankan [versi pemeliharaan Swift](https://github.com/husain-bolt/washol-app/tree/legacy/swift) dengan `--retire`, lalu periksa `--migration-status` untuk memastikan startup mati dan antrean kosong. Pasang paket Tauri di `~/Applications/Washol.app` dengan identitas tetap `id.imangainer.washol.tauri`. Pindahkan paket prototipe dari folder Applications. Pertahankan pilihan pengguna untuk startup dan pengingat. macOS mungkin meminta izin lokasi kembali setelah pembaruan bertanda tangan lokal.
+Cadangkan kedua aplikasi dan pengaturan sebelum mengganti paket. Tutup aplikasi lama, jalankan [versi pemeliharaan Swift](https://github.com/husain-bolt/washol-app/tree/legacy/swift) dengan `--retire`, lalu periksa `--migration-status` untuk memastikan startup mati dan antrean kosong. Pasang paket Tauri di `/Applications/Washol.app` dengan identitas tetap `id.imangainer.washol.tauri`. Pindahkan paket prototipe dari folder Applications. Pertahankan pilihan pengguna untuk startup dan pengingat. macOS mungkin meminta izin lokasi kembali setelah pembaruan bertanda tangan lokal.
 
-Gunakan `"$HOME/Applications/Washol.app/Contents/MacOS/Washol" --login-status` untuk membaca status. Opsi `--enable-login` dan `--disable-login` mengubah pendaftaran. Opsi `--notification-status` memeriksa izin, jumlah permintaan, dan jumlah waktu unik. Untuk mengaktifkan pengingat saat memulai aplikasi yang sudah ditutup, gunakan `open "$HOME/Applications/Washol.app" --args --enable-alerts` secara terpisah dari mode uji.
+Gunakan `"/Applications/Washol.app/Contents/MacOS/Washol" --login-status` untuk membaca status. Opsi `--enable-login` dan `--disable-login` mengubah pendaftaran. Opsi `--notification-status` memeriksa izin, jumlah permintaan, dan jumlah waktu unik. Untuk mengaktifkan pengingat saat memulai aplikasi yang sudah ditutup, gunakan `open "/Applications/Washol.app" --args --enable-alerts` secara terpisah dari mode uji.
 
 ### Pemeriksaan di Mac
 
@@ -53,7 +70,7 @@ Setelah membuat build lokal, keluar dari Washol terlebih dahulu. Untuk menguji p
 
 ```sh
 log=$(mktemp)
-open --stderr "$log" "$HOME/Applications/Washol.app" --args --test-touchbar --test-location --test-notification
+open --stderr "$log" "/Applications/Washol.app" --args --test-touchbar --test-location --test-notification
 tail -f "$log"
 ```
 
