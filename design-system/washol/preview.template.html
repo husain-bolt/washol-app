@@ -20,9 +20,9 @@
     .topbar { border-bottom: 1px solid var(--border); background: var(--surface); }
     .topbar-inner { max-width: 98rem; min-height: 4.5rem; margin-inline: auto; padding: .55rem clamp(1rem, 3vw, 3rem); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1rem; }
     .lockup, .top-actions, .theme-control { display: flex; align-items: center; gap: .7rem; }
-    .lockup { gap: .8rem; min-height: 44px; font-weight: 740; }
-    .lockup .light-logo { display: block; }
-    .lockup .dark-logo { display: none; }
+    .lockup { min-height: 44px; }
+    .light-logo { display: block; }
+    .dark-logo { display: none; }
     html[data-theme="dark"] .light-logo { display: none; }
     html[data-theme="dark"] .dark-logo { display: block; }
     @media (prefers-color-scheme: dark) {
@@ -61,7 +61,7 @@
     .sample-label { display: block; margin-bottom: .5rem; }
     .badge { display: inline-flex; align-items: center; min-height: var(--indicator-height); padding: 0 var(--indicator-padding); background: var(--indicator); color: var(--on-indicator); border-radius: var(--radius-small); font-size: var(--type-label); font-weight: var(--type-label-weight); font-variant-numeric: tabular-nums; margin-block-end: var(--space-2); }
     .widget { border-radius: var(--radius-panel); background: var(--canvas); color: var(--text); padding: var(--space-5); box-shadow: 0 12px 28px #0002; }
-    .widget-title { display: block; margin-bottom: var(--space-3); color: var(--wordmark); font-size: var(--type-title); font-weight: var(--type-title-weight); }
+    .widget-title { margin-bottom: var(--space-3); }
     .schedule-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .55rem; margin: .7rem .55rem .15rem; }
     .schedule-heading strong { font-size: var(--type-section); }
     .schedule-heading time { font-size: .8rem; color: var(--muted); }
@@ -123,9 +123,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="lockup">
-        <img class="light-logo" src="../../assets/Fajar-v2/Washol-Hijau.svg" width="32" height="32" alt="">
-        <img class="dark-logo" src="../../assets/Fajar-v2/Washol-Putih.svg" width="32" height="32" alt="">
-        <span>Washol</span>
+        <img class="light-logo" src="../../public/washol.svg" width="128" height="32" alt="Washol">
+        <img class="dark-logo" src="../../public/washol-white.svg" width="128" height="32" alt="Washol">
       </div>
       <div class="top-actions">
         <div class="theme-control" hidden>
@@ -136,6 +135,7 @@
             <option value="dark">Gelap</option>
           </select>
         </div>
+        <a class="markdown-link" href="identitas.html">Identitas visual</a>
         <a class="markdown-link" href="MASTER.md">Buka Markdown</a>
       </div>
     </div>
@@ -157,14 +157,17 @@
           <figcaption class="sample-label">Pratinjau jadwal · simulasi</figcaption>
           <span class="badge">Magrib  00:42:18</span>
           <div class="widget">
-            <span class="widget-title">Washol</span>
+            <div class="widget-title">
+              <img class="light-logo" src="../../public/washol.svg" width="120" height="30" alt="Washol">
+              <img class="dark-logo" src="../../public/washol-white.svg" width="120" height="30" alt="Washol">
+            </div>
             <div class="countdown">
               <span>Magrib pukul 18:04</span>
               <strong><span aria-hidden="true">00:42:18</span><span class="sr-text">42 menit 18 detik</span></strong>
-              <span class="small">menuju adzan</span>
+              <span class="small">Perkiraan · cek jadwal setempat</span>
             </div>
             <div class="schedule-heading" id="contoh-jadwal">
-              <strong>Jadwal Adzan</strong>
+              <strong>Jadwal salat</strong>
               <time datetime="2026-12-20">Minggu, 20 Des 2026</time>
             </div>
             <ul class="sample-schedule" aria-labelledby="contoh-jadwal" role="list">

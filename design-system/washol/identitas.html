@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Washol · Identitas visual dan standar grafis</title>
+<style>
+:root{--ink:#214a33;--deep:#132b23;--paper:#fcfaf2;--sage:#deebcc;--line:#214a3340}
+*{box-sizing:border-box}
+body{margin:0;background:#d7ded6;color:var(--ink);font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,.quote{font:normal 51px/1.06 Georgia,serif;letter-spacing:-.046em;text-wrap:balance}
+h3{font-size:20px;line-height:1.22;letter-spacing:-.025em;margin-bottom:7px}
+p{max-width:58ch;text-wrap:pretty}
+img,svg{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;max-width:1120px;margin:auto;padding:20px 0;font-size:15px}
+nav a:first-child{margin-right:auto}
+section{margin:0 auto 22px;max-width:1120px;min-height:700px;padding:35px 56px 40px;display:flex;flex-direction:column;background:var(--paper)}
+header,.folio,.cap{font:650 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+header,.folio{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:32px}
+header span:last-child,.folio span:last-child{white-space:nowrap}
+.folio{margin-top:auto;padding-top:20px;font-size:12px;letter-spacing:.085em}
+.dark{background:var(--deep);color:white;--line:#ffffff52}
+.dark p,.dark .cap{color:var(--sage)}
+.cover{background:linear-gradient(180deg,#0b251fcc,#102f22a6 60%,#071c17db),url(../../landing/dawn.jpg) 50% 58%/cover}
+.cover .center{flex:1;display:grid;place-items:center;padding:45px 0}
+.cover h1{font-size:34px}
+.cover footer{display:flex;align-items:end;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:24px}
+.cols,.three,.four{display:grid;gap:36px;align-items:start}
+.cols{grid-template-columns:1fr 1fr}
+.three{grid-template-columns:repeat(3,1fr)}
+.four{grid-template-columns:repeat(4,1fr);gap:0}
+.centered{align-items:center;flex:1}
+.note{font-size:15px;line-height:1.42}
+.stack>*+*{margin-top:18px}
+.stack>article{border-top:1px solid var(--line);padding-top:12px}
+.stack h2{margin-bottom:20px}
+.num{margin-right:13px;font-size:14px;font-weight:550;font-variant-numeric:tabular-nums;color:#49664d}
+.diagram{background:var(--sage);display:grid;place-items:center;min-height:440px;padding:30px}
+.diagram img{width:75%}
+.lettering{display:flex;align-items:center;justify-content:center;position:relative;margin:38px 0 44px}
+.lettering img{width:76%;position:relative;z-index:1}
+.rule{height:1px;position:absolute;inset-inline:0;border-top:1px dashed #50796066}
+.rule span{font-size:13px;position:absolute;bottom:4px}
+.rule:nth-child(2) span{right:0}
+.spec{margin:28px 0 0;grid-template-columns:1.28fr 1fr;gap:46px}
+.safe{background:white;padding:42px 35px;display:grid;place-items:center}
+.safe-box{position:relative;width:100%;padding:5.56%;background:#deebcc88;border:1px dashed #527356}
+.safe-box img{width:100%;background:white;outline:1px solid #69867399}
+.safe-box b{font-size:14px;position:absolute;top:0;bottom:0;left:0;width:5.56%;display:grid;place-items:center}
+.samples{display:flex;align-items:center;gap:32px;padding:18px 0 0;flex-wrap:wrap}
+.samples img{margin-bottom:12px}
+.swatches{margin:34px 0 32px}
+.swatches div{padding:21px;min-height:188px;display:flex;flex-direction:column;justify-content:end}
+.swatches strong{margin-bottom:auto;font-size:20px}
+.swatches span{font:15px/1.55 ui-monospace,monospace}
+.paper{background:var(--paper);color:var(--ink)}
+.green{background:var(--ink);color:white}
+.sage{background:var(--sage);color:var(--ink)}
+.white{background:white;color:var(--ink)}
+.screens{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;gap:24px;margin:24px 0 16px}
+.screens img{width:100%;border-radius:19px}
+.screens figure{height:374px;overflow:hidden;border-radius:19px;background:var(--deep)}
+.screens figure:first-child{background:var(--paper)}
+.screens figure:last-child img{border-radius:0}
+.screens+p{max-width:none}
+.mistakes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.mistakes figure>div{height:125px;display:grid;place-items:center;overflow:hidden}
+.mistakes img{width:62%}
+.mistakes figcaption{font-size:15px;line-height:1.4;margin-top:10px}
+.mistakes b{display:block;font-size:17px}
+.wrong b{color:#962e28}
+.file{font:15px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.end .cols{grid-template-columns:1.15fr 1fr;gap:70px}
+.end .quote{font-size:40px}
+.end .cap{margin-bottom:10px}
+@media screen and (max-width:1130px){nav{padding-inline:24px}section{padding:32px}.screens figure{height:32vw}}
+@media screen and (max-width:830px){
+  body{font-size:16px}section{min-height:0;padding:26px 20px;margin-bottom:12px}
+  .cols,.three,.spec,.end .cols,.mistakes,.screens{grid-template-columns:1fr;gap:24px}
+  .four{grid-template-columns:1fr 1fr}.swatches div{padding:12px;min-height:145px}.swatches span{font-size:12px}
+  .swatches strong{font-size:17px}.cover{min-height:80svh}.cover footer{align-items:start;flex-direction:column}
+  .cover h1,.end .quote,h2{font-size:34px}.diagram{min-height:0}.diagram img{width:62%;max-width:285px}
+  .screens figure{height:auto;max-width:334px;margin:auto}.screens figure:last-child{max-height:374px}
+  .mistakes img{max-width:250px}.lettering img{width:96%}.rule span{display:none}
+  .safe{padding:24px 12px}.folio,header{font-size:11px;flex-wrap:wrap}.folio{margin-top:24px}
+  .samples{gap:18px}.note{font-size:14px}
+}
+@page{size:1120px 700px;margin:0}
+@media print{
+  body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  nav{display:none}section{margin:0;height:700px;break-after:page}
+  section:last-child{break-after:auto}a{text-decoration:none}
+}
+</style>
+<nav aria-label="Berkas terkait">
+  <a href="preview.html">← Design system</a>
+  <a href="../../public/washol.svg" download>SVG hijau</a>
+  <a href="../../public/washol-white.svg" download>SVG putih</a>
+  <a href="../../assets/Washol/washol.png" download>PNG hijau</a>
+  <a href="../../assets/Washol/washol-white.png" download>PNG putih</a>
+  <a href="Identitas-Washol.pdf" download>Unduh PDF</a>
+</nav>
+<main>
+<section class="cover dark">
+  <header><span>Pedoman merek</span><span>01 / 08</span></header>
+  <div class="center"><img src="../../public/washol-white.svg" width="570" alt="Washol"></div>
+  <footer><h1>Identitas visual dan standar grafis</h1><div class="cap">Edisi 01 &nbsp; / &nbsp; Desember 2026</div></footer>
+</section>
+<section>
+  <header><span>Washol &nbsp; / &nbsp; Makna simbol</span><span>02 / 08</span></header>
+  <div class="cols centered">
+    <figure class="diagram"><img src="../../assets/Fajar-v2/Washol-Hijau.svg" alt="Matahari dan lima sinar di atas mushaf terbuka"></figure>
+    <div class="stack">
+      <h2>Jeda untuk salat.</h2>
+      <p>Di tengah pekerjaan, dua belas menit bisa cukup untuk merapikan catatan dan bersiap wudu. Washol membantu orang melihat kesempatan itu. Namanya berasal dari <b>Wa</b>ktu <b>Shol</b>at.</p>
+      <article><h3><span class="num">01</span>Matahari</h3><p>Terbitnya matahari mengingatkan kita bahwa esok ada kesempatan untuk melanjutkan kebiasaan baik.</p></article>
+      <article><h3><span class="num">02</span>Lima sinar</h3><p>Kelima sinar mengingatkan kita untuk memberi tempat bagi Subuh, Zuhur, Asar, Magrib, dan Isya.</p></article>
+      <article><h3><span class="num">03</span>Mushaf terbuka</h3><p>Dua halaman bertemu di tengah. Pendiri ingin kebiasaan salat dan membaca Al-Qur’an terus tersambung dari hari ke hari.</p></article>
+    </div>
+  </div>
+  <footer class="folio"><span>Identitas visual</span><span>Simbol Fajar v2</span></footer>
+</section>
+<section>
+  <header><span>Washol &nbsp; / &nbsp; Bentuk huruf</span><span>03 / 08</span></header>
+  <h2>Enam huruf, satu gambar.</h2>
+  <figure class="lettering">
+    <div class="rule" style="top:1.19%"><span>Puncak h, l</span></div>
+    <div class="rule" style="top:26.79%"><span>Puncak o</span></div>
+    <div class="rule" style="top:95.24%"><span>Garis dasar</span></div>
+    <img src="../../assets/Washol/wordmark.svg" alt="Tulisan Washol dengan W kapital dan lima huruf kecil berujung melengkung">
+  </figure>
+  <div class="three">
+    <article><h3>Lengkung pada W</h3><p>Kedua ujung atas W membuka ke luar seperti sisi halaman mushaf. Lengkung di bagian dalam melembutkan pertemuan dua garis miring.</p></article>
+    <article><h3>Ruang di dalam a dan o</h3><p>Kedua huruf memakai lengkung dalam yang hampir sama. Ruang di tengah tetap lebar agar bentuk huruf mudah dibedakan saat logo tampil kecil.</p></article>
+    <article><h3>Pasangan h dan l</h3><p>Puncak kedua batang mengikuti satu lengkung. Ujung bawah l berbelok sedikit ke kanan agar huruf terakhir punya akhir yang jelas.</p></article>
+  </div>
+  <footer class="folio"><span>Gambar huruf khusus</span><span>Tanpa ketergantungan font</span></footer>
+</section>
+<section>
+  <header><span>Washol &nbsp; / &nbsp; Konstruksi</span><span>04 / 08</span></header>
+  <h2>Ruang di sekitar logo.</h2>
+  <div class="cols spec">
+    <div>
+      <figure class="safe"><div class="safe-box"><b>x</b><img src="../../public/washol.svg" alt="Logo horizontal dengan batas luar ruang bebas berwarna sage"></div></figure>
+      <div class="samples note">
+        <figure><img src="../../public/washol.svg" width="120" alt="Washol"><figcaption>Panel 120 × 30 px</figcaption></figure>
+        <figure><img src="../../public/washol.svg" width="96" alt="Washol"><figcaption>Miniatur 96 × 24 px</figcaption></figure>
+        <figure><img src="../../assets/Fajar-v2/Washol-Hijau.svg" width="24" alt="Simbol Fajar"><figcaption>Simbol 24 px</figcaption></figure>
+      </div>
+    </div>
+    <div class="stack">
+      <article><h3>Rasio 4 banding 1</h3><p>Pada bidang 1.024 × 256 unit, jarak antara tepi kanan mushaf dan W adalah 48 unit. Gunakan SVG utuh untuk menjaga jarak ini.</p></article>
+      <article><h3>Satu x di setiap sisi</h3><p>Sisakan seperempat lebar bidang simbol di tiap sisi. Di panel, 30 px dibagi empat menjadi 7,5 px. Bulatkan ke atas menjadi 8 px sebelum teks atau tombol terdekat.</p></article>
+      <article><h3>Saat ruang terbatas</h3><p>Lebar minimum logo utama 120 px, atau 96 px khusus ilustrasi panel. Pakai simbol saja untuk favicon 16 px dan templat menu bar 18 pt.</p></article>
+    </div>
+  </div>
+  <footer class="folio"><span>Standar grafis</span><span>Ukuran digital pada skala awal</span></footer>
+</section>
+<section class="dark">
+  <header><span>Washol &nbsp; / &nbsp; Warna</span><span>05 / 08</span></header>
+  <h2>Hijau hutan dan putih.</h2>
+  <div class="four swatches">
+    <div class="green"><strong>Hijau hutan</strong><span>#214A33</span><span>33 · 74 · 51</span></div>
+    <div class="sage"><strong>Sage</strong><span>#DEEBCC</span><span>222 · 235 · 204</span></div>
+    <div class="paper"><strong>Krem</strong><span>#FCFAF2</span><span>252 · 250 · 242</span></div>
+    <div class="white"><strong>Putih</strong><span>#FFFFFF</span><span>255 · 255 · 255</span></div>
+  </div>
+  <div class="three">
+    <article><h3>Logo di bidang terang</h3><p>Hijau hutan menyatukan logo dengan kartu waktu di panel terang. Kontrasnya 9,61∶1 di atas krem, 8,06∶1 di atas sage dan 10,04∶1 di atas putih.</p></article>
+    <article><h3>Logo di bidang gelap</h3><p>Putih menjaga kelima sinar tetap jelas. Kontrasnya 15,03∶1 pada navigasi web (#132B23) dan 17,65∶1 pada panel gelap (#101B15).</p></article>
+    <article><h3>Warna pendamping</h3><p>Krem memberi latar hangat. Sage menandai waktu salat berikutnya. Letakkan logo di bidang yang tenang agar tidak bersaing dengan angka hitung mundur.</p></article>
+  </div>
+  <footer class="folio"><span>Palet digital &nbsp; / &nbsp; sRGB</span><span>Hex dan nilai merah · hijau · biru</span></footer>
+</section>
+<section>
+  <header><span>Washol &nbsp; / &nbsp; Penerapan</span><span>06 / 08</span></header>
+  <h2>Dari layar kerja ke ponsel.</h2>
+  <div class="screens">
+    <figure><img src="contoh/identitas/panel.png" alt="Logo hijau di sudut kiri atas panel terang"></figure>
+    <figure><img src="contoh/identitas/panel-gelap.png" alt="Logo putih pada panel gelap dengan tombol pengaturan di kanan"></figure>
+    <figure><img src="contoh/identitas/web.png" alt="Logo putih pada navigasi seluler di sebelah tombol Unduh beta"></figure>
+  </div>
+  <p><b>Panel.</b> Pertahankan tinggi logo 30 px saat tema berganti. &nbsp; <b>Web.</b> Gunakan tinggi 36 px di navigasi desktop, 30 px di ponsel, dan 32 px pada kaki halaman. Di dalam kalimat, tulis “Washol” dengan font teks setempat.</p>
+  <footer class="folio"><span>Cuplikan antarmuka</span><span>Jadwal simulasi &nbsp; / &nbsp; Web 320 px</span></footer>
+</section>
+<section>
+  <header><span>Washol &nbsp; / &nbsp; Pemeriksaan visual</span><span>07 / 08</span></header>
+  <h2>Pilih versi sesuai latar.</h2>
+  <div class="mistakes">
+    <figure><div class="white"><img src="../../public/washol.svg" alt="Logo hijau pada putih"></div><figcaption><b>Gunakan hijau</b>Untuk halaman terang dan dokumen.</figcaption></figure>
+    <figure><div class="green"><img src="../../public/washol-white.svg" alt="Logo putih pada hijau"></div><figcaption><b>Gunakan putih</b>Untuk navigasi atau bidang gelap.</figcaption></figure>
+    <figure><div class="sage"><img style="width:70px" src="../../assets/Fajar-v2/Washol-Hijau.svg" alt="Simbol tanpa nama"></div><figcaption><b>Gunakan simbol</b>Untuk bidang persegi atau indikator.</figcaption></figure>
+    <figure class="wrong"><div class="white"><img style="transform:scaleY(.61)" src="../../public/washol.svg" alt="Contoh salah, logo terlalu pipih"></div><figcaption><b>Hindari distorsi</b>Ubah ukuran secara proporsional agar matahari tetap setengah lingkaran.</figcaption></figure>
+    <figure class="wrong"><div class="sage"><img src="../../public/washol-white.svg" alt="Contoh salah, logo putih terlihat samar pada sage"></div><figcaption><b>Hindari putih di atas sage</b>Kontras hanya 1,25∶1. Pakai hijau hutan agar sinar tetap mudah dikenali.</figcaption></figure>
+    <figure class="wrong"><div class="white"><div style="display:flex;align-items:center;gap:9px;font:bold 43px Georgia,serif"><img style="width:48px" src="../../assets/Fajar-v2/Washol-Hijau.svg" alt="">Washol</div></div><figcaption><b>Jangan ketik ulang logo</b>Mengganti font mengubah W, bentuk a, dan jarak antara simbol dan nama.</figcaption></figure>
+  </div>
+  <footer class="folio"><span>Bentuk asli, satu warna</span><span>Tanpa bayangan, garis tepi atau gradasi</span></footer>
+</section>
+<section class="end dark">
+  <header><span>Washol &nbsp; / &nbsp; Panduan produksi</span><span>08 / 08</span></header>
+  <div class="cols centered">
+    <div class="stack">
+      <img src="../../public/washol-white.svg" width="265" alt="Washol">
+      <h2 class="quote">Menemani ibadahmu,<br>hari demi hari.</h2>
+      <p>Gunakan kalimat ini sebagai penutup cerita. Beri jarak dari logo agar keduanya bisa berdiri sendiri.</p>
+      <article><h3>Bahasa dan gambar</h3><p>Tunjukkan momen yang akrab, seperti catatan kerja yang siap ditinggal sebentar. Pilih cahaya alami dan latar sederhana. Sampaikan sisa waktu dengan tenang, tanpa menilai ibadah seseorang.</p></article>
+    </div>
+    <div class="stack">
+      <article><h3>Aplikasi dan situs</h3>
+        <div class="file">washol.svg &nbsp; / &nbsp; washol-white.svg</div>
+        <p class="note">Muat satu logo per posisi. Gunakan teks alternatif “Washol”. Kosongkan teks alternatif gambar dekoratif saat konteks sudah dibacakan.</p>
+      </article>
+      <article><h3>Dokumen dan presentasi</h3>
+        <div class="file">washol.png &nbsp; / &nbsp; washol-white.png</div>
+        <p class="note">PNG transparan berukuran 2.048 × 512 px. Untuk cetak gunakan vektor, mulai dari lebar 30 mm dan uji hasil pada kertas serta tinta yang akan dipakai.</p>
+      </article>
+      <article><h3>Antarmuka dan pemeliharaan</h3>
+        <p class="note">Gunakan font sistem untuk isi dan angka tabular untuk jam. Judul cerita web memakai Georgia atau serif setara. Lihat design system untuk komponen dan indeks aset untuk sumber logo.</p>
+      </article>
+    </div>
+  </div>
+  <footer class="folio"><span>Identitas visual dan standar grafis</span><span>Washol &nbsp; / &nbsp; Edisi 01</span></footer>
+</section>
+</main>
+</html>

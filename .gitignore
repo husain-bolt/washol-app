@@ -18,5 +18,4 @@ src-tauri/gen/
 
 # Konfigurasi dan paket agen lokal
 /.codex/
-/AGENTS.md
 /washol-agents-for-orca/
