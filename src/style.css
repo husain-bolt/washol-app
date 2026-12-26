@@ -18,19 +18,16 @@ main {
   background: var(--canvas);
   height: 100dvh;
   overflow: auto;
-  padding: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   scroll-padding: var(--space-5);
   border-radius: var(--radius-panel);
   overflow-wrap: anywhere;
 }
 header, footer, .heading, button, .search, .status {display: flex; align-items: center}
 header {gap: var(--space-2); margin-bottom: var(--space-3)}
-picture, img {display: block; width: var(--icon-logo); height: var(--icon-logo)}
-h1, .timer {font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif}
-h1 {
-  font-size: var(--type-title); line-height: var(--type-title-line);
-  font-weight: var(--type-title-weight); color: var(--wordmark); flex: 1;
-}
+h1 {flex: 1}
+h1 img {display: block; width: auto; height: var(--icon-logo)}
+.timer {font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif}
 h2, .hero strong {
   font-size: var(--type-section); line-height: var(--type-section-line);
   font-weight: var(--type-section-weight);
@@ -95,6 +92,10 @@ footer {
 .location {margin-right: auto; max-width: 100%; text-align: left; flex: 1 1 9rem; justify-content: start}
 .location span {min-width: 0; overflow-wrap: anywhere}
 small {display: block}
+.day-source {margin: 0 var(--space-1) var(--space-2)}
+main:has(.day-source) {padding-block: var(--space-3)}
+main:has(.day-source) .hero {padding-block: var(--space-3)}
+.heading:has(+ .day-source) {margin-block: var(--space-2) var(--space-1)}
 dialog {
   width: calc(100% - 2 * var(--space-4)); max-height: calc(100% - 2 * var(--space-4));
   background: var(--surface); border: 0; color: inherit; border-radius: var(--radius-large);

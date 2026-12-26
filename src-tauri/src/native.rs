@@ -4,8 +4,17 @@ use crate::schedule::{Place, Prayer};
 mod apple {
     use super::*;
     use std::ffi::{c_char, CStr, CString};
+
+    pub const TRAY_MARK_PNG: &[u8] = include_bytes!("../icons/tray.png");
+
     extern "C" {
-        fn washol_badge(ptr: *const std::ffi::c_void, title: *const c_char);
+        fn washol_badge(
+            ptr: *const std::ffi::c_void,
+            title: *const c_char,
+            mark: *const u8,
+            mark_len: usize,
+        );
+        fn washol_attach_touch(ptr: *mut std::ffi::c_void);
         fn washol_touch(title: *const c_char, name: *const c_char, time: *const c_char);
         fn washol_detach_touch();
         fn washol_panel(ptr: *mut std::ffi::c_void);
@@ -28,12 +37,22 @@ mod apple {
         let text = CString::new(title.as_str()).unwrap();
         let name = CString::new(prayer.map_or("Washol", |p| p.name)).unwrap();
         let time = CString::new(prayer.map_or("", |p| p.time.as_str())).unwrap();
-        let tooltip = format!("Washol · {title}");
+        let tooltip = prayer.map_or_else(
+            || title.clone(),
+            |p| format!("Washol · {title} · {}", p.source()),
+        );
         // with_inner_tray_icon executes on the main thread and owns the item throughout this call.
         let updated = tray.with_inner_tray_icon(move |inner| {
             unsafe { washol_touch(text.as_ptr(), name.as_ptr(), time.as_ptr()) };
             if let Some(item) = inner.ns_status_item() {
-                unsafe { washol_badge(std::ptr::from_ref(&*item).cast(), text.as_ptr()) };
+                unsafe {
+                    washol_badge(
+                        std::ptr::from_ref(&*item).cast(),
+                        text.as_ptr(),
+                        TRAY_MARK_PNG.as_ptr(),
+                        TRAY_MARK_PNG.len(),
+                    )
+                };
                 // The tray library resizes its click target in the tooltip setter.
                 let _ = inner.set_tooltip(Some(tooltip));
                 true
@@ -43,6 +62,13 @@ mod apple {
         });
         if !updated.unwrap_or(false) {
             let _ = tray.set_title(Some(title));
+        }
+    }
+
+    pub fn attach_touch(window: &tauri::WebviewWindow) {
+        // Tauri setup runs on the main thread before the webview opens the panel.
+        if let Ok(ptr) = window.ns_window() {
+            unsafe { washol_attach_touch(ptr) };
         }
     }
 

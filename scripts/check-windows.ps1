@@ -1,4 +1,7 @@
-param([switch] $TestDrag)
+param(
+    [switch] $TestDrag,
+    [string] $Installer
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -88,7 +91,23 @@ function Wait-WasholWindow($Process) {
 }
 
 $release = 'src-tauri/target/x86_64-pc-windows-msvc/release'
-$app = Start-Process -FilePath "$release/Washol.exe" -PassThru
+$appPath = "$release/Washol.exe"
+if ($Installer) {
+    $installerPath = (Resolve-Path -LiteralPath $Installer).Path
+    $installDir = Join-Path ([System.IO.Path]::GetTempPath()) ("Washol-" + [guid]::NewGuid())
+    $setup = Start-Process -FilePath $installerPath -ArgumentList "/S /D=$installDir" -Wait -PassThru
+    if ($setup.ExitCode -ne 0) { throw "Installer gagal dengan kode $($setup.ExitCode)." }
+    $installedApp = Join-Path $installDir 'Washol.exe'
+    if (!(Test-Path -LiteralPath $installedApp -PathType Leaf)) {
+        throw 'Washol.exe tidak ditemukan setelah pemasangan.'
+    }
+    if ((Get-FileHash -LiteralPath $installedApp).Hash -ne (Get-FileHash -LiteralPath $appPath).Hash) {
+        throw 'Washol.exe yang dipasang berbeda dari hasil build.'
+    }
+    Write-Output "Installer berhasil memasang Washol.exe di $installDir."
+    $appPath = $installedApp
+}
+$app = Start-Process -FilePath $appPath -PassThru
 try {
     $panel, $badge = Wait-WasholWindow $app
     # WM_CLOSE mengikuti alur sembunyikan panel milik Washol.
@@ -107,7 +126,7 @@ try {
         [WasholWindow]::CheckPosition($badge, 125, 150)
         Stop-Process -Id $app.Id
         $app.WaitForExit()
-        $app = Start-Process -FilePath "$release/Washol.exe" -PassThru
+        $app = Start-Process -FilePath $appPath -PassThru
         $panel, $badge = Wait-WasholWindow $app
         [WasholWindow]::CheckPosition($badge, 125, 150)
     }

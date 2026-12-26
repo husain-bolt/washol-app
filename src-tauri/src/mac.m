@@ -85,8 +85,11 @@ void washol_watch_wake(void (*refresh)(void)) {
             fprintf(stderr, "Washol geocode-error=%ld\n", (long)error.code);
 #endif
         NSString *name = place.locality ?: place.subAdministrativeArea ?: place.administrativeArea;
+        NSString *district = [place.ISOcountryCode isEqualToString:@"ID"] ?
+            (place.subAdministrativeArea ?: place.locality) : nil;
         if (self.finish) self.finish(place.timeZone && name ? @{
             @"name":name, @"lat":@(point.coordinate.latitude), @"lon":@(point.coordinate.longitude),
+            @"municipality":district ?: @"",
             @"zone":place.timeZone.name, @"automatic":@YES
         } : nil);
     }];
@@ -229,9 +232,10 @@ int washol_notify(const char *json) {
         for (NSDictionary *item in list) {
             NSDate *date = [NSDate dateWithTimeIntervalSince1970:[item[@"at"] doubleValue]];
             if (date.timeIntervalSinceNow <= 0) continue;
+            NSString *source = [item[@"official"] boolValue] ? @"Kementerian Agama Republik Indonesia" : @"Perkiraan";
             UNNotificationRequest *request = requestAt([item[@"at"] stringValue], date,
-                [@"Waktu " stringByAppendingString:item[@"name"]],
-                [NSString stringWithFormat:@"Sudah masuk waktu salat %@ • %@",item[@"name"],item[@"time"]]);
+                [@"Pengingat " stringByAppendingString:item[@"name"]],
+                [NSString stringWithFormat:@"%@ • %@ • %@",item[@"time"],item[@"name"],source]);
             dispatch_group_enter(group);
             [center addNotificationRequest:request withCompletionHandler:^(NSError *error){
                 if (error) dispatch_semaphore_signal(errors);

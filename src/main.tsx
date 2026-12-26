@@ -6,11 +6,11 @@ import { Icon, Symbols } from './icons'
 import './tokens.css'
 import './style.css'
 
-type Prayer = { name: string; time: string; at: number }
+type Prayer = { name: string; time: string; at: number; official: boolean }
 type Snapshot = {
   city: string; zone: string; automatic: boolean; mac: boolean; windows: boolean; alerts: boolean
   cities: string[]; now: number; today: Prayer[]; next: Prayer | null; warning?: string
-  locationError?: string
+  locationError?: string; fallback: boolean; stale: boolean
 }
 type Action = 'city' | 'locate' | 'alerts'
 const hide = () => invoke('hide')
@@ -21,6 +21,8 @@ function Schedule({ data }: { data: Snapshot }) {
     timeZone: zone, weekday: 'long', day: 'numeric', month: 'short'
   })
   const tomorrow = next && next.at > today[4].at
+  const source = 'Kementerian Agama Republik Indonesia'
+  const showDaySource = !next || next.official !== today[0].official
   const remaining = Math.max(0, (next?.at ?? now) - now)
   const [h, m, s] = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
   const label = next ? next.name + (tomorrow ? ' besok' : '') + ' pukul ' + next.time : 'Memperbarui jadwal…'
@@ -29,13 +31,14 @@ function Schedule({ data }: { data: Snapshot }) {
       <strong aria-live="polite" aria-atomic="true">{label}</strong>
       {next && <>
         <div className="timer" role="timer" aria-live="off"
-          aria-label={h+' jam '+m+' menit '+s+' detik menuju adzan '+next.name}>
+          aria-label={h+' jam '+m+' menit '+s+' detik menuju '+next.name}>
           {[h,m,s].map(part => String(part).padStart(2, '0')).join(':')}
         </div>
-        <span aria-hidden="true">menuju adzan</span>
+        <span>{next.official ? source : 'Perkiraan · cek jadwal setempat'}</span>
       </>}
     </section>
-    <div className="heading"><h2>Jadwal Adzan</h2><span>{date}</span></div>
+    <div className="heading"><h2>Jadwal salat</h2><span>{date}</span></div>
+    {showDaySource && <small className="day-source">{today[0].official ? source : 'Perkiraan lokal'}</small>}
     <ol aria-label="Jadwal salat" role="list">
       {today.map((prayer, i) => {
         const active = prayer.at === next?.at
@@ -168,6 +171,8 @@ function App() {
     } catch (e) {
       const failed = String(e)
       if (failed === 'save-failed') {
+        await refresh()
+        dialog.current?.close()
         setError({ source: 'other', message: 'Pilihan hanya berlaku sementara. Pengaturan gagal disimpan.' })
       } else {
         setError({ source: action === 'alerts' ? 'other' : 'location', message: failed })
@@ -203,7 +208,7 @@ function App() {
   const locationFailed = !!locationError
   const last = data.automatic && locationFailed
   const notice = denied ? 'Lokasi nonaktif. Izinkan akses lokasi atau pilih kota.' :
-    error?.message || locationError || (readFailed ? 'Jadwal gagal diperbarui.' : '')
+    error?.message || locationError
   const alertWarning = deniedAlerts ? 'Notifikasi dinonaktifkan di pengaturan sistem.' :
     data.warning === 'alerts-denied' ? '' : data.warning
   const recovery = notice && <div className="note error" role="alert">
@@ -211,16 +216,16 @@ function App() {
     {(denied || (data.windows && locationFailed)) && <button onClick={() => settings(true)}>Buka pengaturan lokasi</button>}
     {locationFailed && !choosing && <button onClick={choose}>Perbarui lokasi</button>}
     {error?.source === 'other' && <button onClick={() => setError(undefined)}>Tutup pesan</button>}
-    {!error && !locationFailed && readFailed && <button onClick={refresh}>Coba lagi</button>}
   </div>
 
   return <Symbols.Provider value={symbols}><main>
     <header>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcSet="/logo-light.svg" />
-        <img src="/logo.svg" alt="" />
-      </picture>
-      <h1>Washol</h1>
+      <h1>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcSet="/washol-white.svg" />
+          <img src="/washol.svg" width="120" height="30" alt="Washol" />
+        </picture>
+      </h1>
       {data.mac && <Preferences />}
       <button className="icon-only" aria-label="Sembunyikan panel" title="Sembunyikan panel (Esc)" onClick={hide}><Icon name="minus" /></button>
     </header>
@@ -228,7 +233,13 @@ function App() {
     {alertWarning && <div className="note" role="status"><p>{alertWarning}</p>
       {deniedAlerts && <button onClick={() => settings(false)}>Buka pengaturan notifikasi</button>}
     </div>}
-    <Schedule data={data} />
+    {readFailed || data.stale ? <div className="note error" role="alert">
+      <p>Jadwal belum diperbarui. Hitung mundur dijeda.</p>
+      <button onClick={refresh}>Coba lagi</button>
+    </div> : data.fallback ? <div className="note" role="alert">
+      <p>Pengaturan tidak terbaca. {data.city} dipilih sementara. Konfirmasi lokasi untuk melihat jadwal.</p>
+      <button onClick={choose}>Pilih lokasi</button>
+    </div> : <Schedule data={data} />}
     <footer>
       <button ref={opener} className="location" title={'Perbarui lokasi · '+data.city+' · '+data.zone}
         aria-label={'Perbarui lokasi, '+data.city+(last ? ', lokasi terakhir' : data.automatic ? ', lokasi otomatis' : ', pilihan manual')}
@@ -239,7 +250,7 @@ function App() {
         </span>
         <Icon name="expand" />
       </button>
-      {data.mac && <button className="icon-only" disabled={!!busy} title={alertText}
+      {data.mac && !data.fallback && <button className="icon-only" disabled={!!busy} title={alertText}
         role={deniedAlerts ? 'button' : 'switch'} aria-checked={deniedAlerts ? undefined : enabled}
         aria-label={deniedAlerts ? alertText : 'Notifikasi salat'} aria-description={alertText}
         onClick={() => deniedAlerts ? settings(false) : change('alerts')}>
@@ -247,7 +258,7 @@ function App() {
       </button>}
       <button onClick={() => invoke('quit')}>Keluar</button>
     </footer>
-    <span className="sr" role="status">{busy === 'alerts' ? 'Memperbarui pengingat…' : enabled ? 'Notifikasi aktif' : 'Notifikasi nonaktif'}</span>
+    {data.mac && <span className="sr" role="status">{busy === 'alerts' ? 'Memperbarui pengingat…' : enabled ? 'Notifikasi aktif' : 'Notifikasi nonaktif'}</span>}
     {busy === 'alerts' && <p>Memperbarui pengingat…</p>}
     <dialog ref={dialog} aria-labelledby="location-title" onClose={() => {setChoosing(false); opener.current?.focus()}}>
       <div className="heading">
@@ -262,6 +273,7 @@ function App() {
           ? <p>Washol memakai zona waktu Windows dan menyimpan koordinat terakhir di laptop. Lokasi diperbarui saat dibuka, setiap 30 menit, dan saat laptop bangun. Pilih kota untuk menghentikannya.</p>
           : <p>Washol memperbarui lokasi saat dibuka, setiap 30 menit, dan saat Mac bangun. Koordinat terakhir disimpan di Mac. Pilih kota untuk menghentikan pembaruan otomatis.</p>}
       </>}
+      <p>Washol memakai jadwal SIHAT Kementerian Agama Republik Indonesia bila tersedia untuk wilayah dan tanggal ini. Label “Perkiraan” menandai hitungan lokal yang bisa berbeda dari masjid setempat.</p>
       <label className="search"><Icon name="search" /><input ref={search} type="search" aria-label="Cari kota"
         placeholder="Cari kota" value={query} onChange={e => setQuery(e.target.value)} /></label>
       {choosing && recovery}

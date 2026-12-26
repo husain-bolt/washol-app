@@ -41,8 +41,11 @@ jobs:
       - name: Jalankan tes Rust di Windows x64
         run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
-      - name: Uji ukuran, hitung mundur, dan posisi indikator setelah digeser
-        run: ./scripts/check-windows.ps1 -TestDrag
+      - name: Pasang installer dan uji indikator dari aplikasi terpasang
+        run: |
+          $installers = @(Get-ChildItem 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe')
+          if ($installers.Count -ne 1) { throw "Diharapkan 1 installer, ditemukan $($installers.Count)." }
+          ./scripts/check-windows.ps1 -Installer $installers[0].FullName -TestDrag
 
       - name: Unggah installer
         uses: actions/upload-artifact@v7

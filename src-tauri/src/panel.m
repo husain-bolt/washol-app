@@ -9,22 +9,39 @@ static NSColor *rgb(unsigned int hex) {
 }
 
 // Keep Tauri's button and click handlers. AppKit paints the badge at display scale.
-void washol_badge(void *ptr, const char *title) {
+void washol_badge(void *ptr, const char *title, const uint8_t *markBytes, size_t markLength) {
     NSStatusItem *item = (__bridge NSStatusItem *)ptr;
     NSStatusBarButton *button = item.button;
     NSString *text = [NSString stringWithUTF8String:title];
     BOOL dark = [[button.effectiveAppearance bestMatchFromAppearancesWithNames:
         @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
-    NSColor *fill = rgb(dark ? W_INDICATOR_DARK : W_INDICATOR_LIGHT);
+    NSColor *fill = rgb(dark ? W_BRAND_DARK : W_BRAND_LIGHT);
+    NSColor *ink = rgb(dark ? W_ON_BRAND_DARK : W_ON_BRAND_LIGHT);
+    static NSImage *mark;
+    if (!mark) {
+        mark = [[NSImage alloc] initWithData:[NSData dataWithBytes:markBytes length:markLength]];
+    }
+    CGFloat labelX = W_INDICATOR_PADDING + (mark ? W_ICON_ROW + W_SPACE_1 : 0);
     NSAttributedString *label = [[NSAttributedString alloc] initWithString:text attributes:@{
-        NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:W_TYPE_LABEL weight:NSFontWeightSemibold],
-        NSForegroundColorAttributeName: rgb(dark ? W_ON_INDICATOR_DARK : W_ON_INDICATOR_LIGHT)
+        NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:W_TYPE_LABEL weight:NSFontWeightBold],
+        NSForegroundColorAttributeName: ink
     }];
-    NSSize size = NSMakeSize(ceil(label.size.width) + 2*W_INDICATOR_PADDING, W_INDICATOR_HEIGHT);
+    NSSize size = NSMakeSize(labelX + ceil(label.size.width) + W_INDICATOR_PADDING, W_INDICATOR_HEIGHT);
     NSImage *badge = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect rect) {
         [fill setFill];
         [[NSBezierPath bezierPathWithRoundedRect:rect xRadius:W_RADIUS_SMALL yRadius:W_RADIUS_SMALL] fill];
-        [label drawAtPoint:NSMakePoint(W_INDICATOR_PADDING, round((size.height-label.size.height)/2))];
+        CGImageRef mask = [mark CGImageForProposedRect:NULL context:nil hints:nil];
+        if (mask) {
+            NSRect markRect = NSMakeRect(W_INDICATOR_PADDING, (size.height-W_ICON_ROW)/2,
+                                        W_ICON_ROW, W_ICON_ROW);
+            CGContextRef context = NSGraphicsContext.currentContext.CGContext;
+            CGContextSaveGState(context);
+            CGContextClipToMask(context, markRect, mask);
+            [ink setFill];
+            NSRectFill(markRect);
+            CGContextRestoreGState(context);
+        }
+        [label drawAtPoint:NSMakePoint(labelX, round((size.height-label.size.height)/2))];
         return YES;
     }];
     button.title = @"";
@@ -33,8 +50,6 @@ void washol_badge(void *ptr, const char *title) {
     button.accessibilityLabel = @"Tampilkan atau sembunyikan jadwal Washol";
     button.accessibilityValue = text;
 }
-
-static void attachTouch(NSWindow *window);
 
 // Public AppKit layer clipping keeps the whole webview, including dialogs, inside the panel.
 void washol_panel(void *ptr) {
@@ -53,7 +68,6 @@ void washol_panel(void *ptr) {
     window.contentView.layer.masksToBounds = YES;
     window.hasShadow = YES;
     [window invalidateShadow];
-    attachTouch(window);
 }
 
 // Resolve symbols on this Mac once. Only their alpha channel is used as a CSS mask.
@@ -112,7 +126,35 @@ static WasholTouch *touch;
 
 #ifdef WASHOL_LOCAL
 - (void)restore:(NSNotification *)note {
-    if (stripItem) setPresence((__bridge CFStringRef)stripItem.identifier, true);
+    // Wait for the system to switch the Touch Bar presentation before asserting presence.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        if (touch == self && stripItem) {
+            setPresence((__bridge CFStringRef)stripItem.identifier, true);
+        }
+    });
+}
+
+- (void)updateStripWithPrayer:(NSString *)prayer time:(NSString *)clock {
+    NSButton *button = (NSButton *)stripItem.view;
+    NSString *value = clock.length ? [NSString stringWithFormat:@"%@ pukul %@", prayer, clock] : prayer;
+    if ([value isEqual:button.accessibilityValue]) return;
+    button.accessibilityValue = value;
+    NSArray *lines = clock.length ? @[prayer, clock] : @[prayer];
+    button.image = [NSImage imageWithSize:NSMakeSize(54, 28) flipped:NO drawingHandler:^BOOL(NSRect rect) {
+        [rgb(W_INDICATOR_LIGHT) setFill];
+        [[NSBezierPath bezierPathWithRoundedRect:rect xRadius:W_RADIUS_SMALL yRadius:W_RADIUS_SMALL] fill];
+        CGFloat row = rect.size.height / lines.count;
+        for (NSUInteger i=0; i<lines.count; ++i) {
+            NSDictionary *attrs = @{
+                NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:i ? W_TYPE_CAPTION : 11 weight:NSFontWeightSemibold],
+                NSForegroundColorAttributeName: rgb(W_ON_INDICATOR_LIGHT)
+            };
+            NSSize size = [lines[i] sizeWithAttributes:attrs];
+            CGFloat y = rect.size.height - (i + 0.5) * row;
+            [lines[i] drawAtPoint:NSMakePoint(round(NSMidX(rect)-size.width/2), round(y-size.height/2)) withAttributes:attrs];
+        }
+        return YES;
+    }];
 }
 
 - (void)installStrip {
@@ -130,11 +172,16 @@ static WasholTouch *touch;
     button.imageScaling = NSImageScaleProportionallyDown;
     button.accessibilityLabel = @"Tampilkan atau sembunyikan jadwal Washol";
     stripItem.view = button;
+    // Give the image-only item a visible size before AppKit lays out the Control Strip.
+    [self updateStripWithPrayer:@"Washol" time:@""];
     ((void (*)(id, SEL, id))objc_msgSend)(NSTouchBarItem.class, add, stripItem);
-    // Register after AppKit has attached the item to the system tray.
-    dispatch_async(dispatch_get_main_queue(), ^{ [self restore:nil]; });
-    [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(restore:)
-                                                         name:NSWorkspaceDidWakeNotification object:nil];
+    [self restore:nil];
+    NSNotificationCenter *workspace = NSWorkspace.sharedWorkspace.notificationCenter;
+    for (NSNotificationName name in @[NSWorkspaceDidActivateApplicationNotification,
+                                      NSWorkspaceActiveSpaceDidChangeNotification,
+                                      NSWorkspaceDidWakeNotification]) {
+        [workspace addObserver:self selector:@selector(restore:) name:name object:nil];
+    }
 }
 #endif
 
@@ -167,10 +214,10 @@ static WasholTouch *touch;
 }
 @end
 
-static void attachTouch(NSWindow *window) {
+void washol_attach_touch(void *ptr) {
     if (touch) return;
     touch = [WasholTouch new];
-    [touch attach:window];
+    [touch attach:(__bridge NSWindow *)ptr];
 }
 
 void washol_detach_touch(void) {
@@ -195,27 +242,6 @@ void washol_touch(const char *title, const char *name __attribute__((unused)), c
     touch.control.title = clock.length ? [NSString stringWithFormat:@"%@  •  %@", text, clock] : text;
     touch.control.accessibilityValue = touch.control.title;
 #ifdef WASHOL_LOCAL
-    if (!stripItem) return;
-    NSButton *button = (NSButton *)stripItem.view;
-    NSString *prayer = [NSString stringWithUTF8String:name];
-    NSString *value = clock.length ? [NSString stringWithFormat:@"%@ pukul %@", prayer, clock] : prayer;
-    if ([value isEqual:button.accessibilityValue]) return;
-    button.accessibilityValue = value;
-    NSArray *lines = clock.length ? @[prayer, clock] : @[prayer];
-    button.image = [NSImage imageWithSize:NSMakeSize(54, 28) flipped:NO drawingHandler:^BOOL(NSRect rect) {
-        [rgb(W_INDICATOR_LIGHT) setFill];
-        [[NSBezierPath bezierPathWithRoundedRect:rect xRadius:W_RADIUS_SMALL yRadius:W_RADIUS_SMALL] fill];
-        CGFloat row = rect.size.height / lines.count;
-        for (NSUInteger i=0; i<lines.count; ++i) {
-            NSDictionary *attrs = @{
-                NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:i ? W_TYPE_CAPTION : 11 weight:NSFontWeightSemibold],
-                NSForegroundColorAttributeName: rgb(W_ON_INDICATOR_LIGHT)
-            };
-            NSSize size = [lines[i] sizeWithAttributes:attrs];
-            CGFloat y = rect.size.height - (i + 0.5) * row;
-            [lines[i] drawAtPoint:NSMakePoint(round(NSMidX(rect)-size.width/2), round(y-size.height/2)) withAttributes:attrs];
-        }
-        return YES;
-    }];
+    if (stripItem) [touch updateStripWithPrayer:[NSString stringWithUTF8String:name] time:clock];
 #endif
 }
