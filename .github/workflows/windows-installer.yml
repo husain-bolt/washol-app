@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main, ci/windows-local-schedule-20261223]
-    paths: [.github/workflows/windows-installer.yml]
+    paths:
+      - .github/workflows/windows-installer.yml
+      - src-tauri/tauri.windows.conf.json
 
 permissions:
   contents: read
@@ -61,8 +63,7 @@ jobs:
         if: ${{ !cancelled() && steps.nsis.outcome == 'success' }}
         run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
-      - name: Unggah installer
-        if: ${{ !cancelled() && steps.nsis.outcome == 'success' }}
+      - name: Unggah installer setelah tes lulus
         uses: actions/upload-artifact@v7
         with:
           name: Washol-Windows-x64
