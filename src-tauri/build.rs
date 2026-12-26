@@ -24,6 +24,7 @@ fn main() {
             .compile("washol_mac");
         for framework in [
             "AppKit",
+            "CoreGraphics",
             "QuartzCore",
             "Foundation",
             "CoreLocation",

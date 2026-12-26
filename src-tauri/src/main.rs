@@ -431,9 +431,7 @@ fn main() {
             let tray = TrayIconBuilder::with_id("washol").tooltip("Washol");
             #[cfg(target_os = "macos")]
             let tray = tray
-                .icon_templated(tauri::image::Image::from_bytes(include_bytes!(
-                    "../icons/tray.png"
-                ))?)
+                .icon_templated(tauri::image::Image::from_bytes(native::TRAY_MARK_PNG)?)
                 .title("Washol");
             #[cfg(not(target_os = "macos"))]
             let tray = tray.icon(app.default_window_icon().unwrap().clone());
@@ -453,6 +451,10 @@ fn main() {
                     }
                 })
                 .build(app)?;
+            #[cfg(target_os = "macos")]
+            if let Some(window) = app.get_webview_window("main") {
+                native::attach_touch(&window);
+            }
             let handle = app.handle().clone();
             std::thread::spawn(move || {
                 let state = handle.state::<Shared>();

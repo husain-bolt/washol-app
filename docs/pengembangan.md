@@ -4,8 +4,8 @@ Aplikasi menu bar untuk Mac Apple Silicon dengan macOS 14 atau lebih baru. Aplik
 
 ## Mencoba di Mac
 
-1. Buka **Washol**. Jadwal awal menggunakan titik acuan Jakarta secara manual.
-2. Klik nama kota di kiri bawah. Pilih salah satu dari 25 kota atau pilih **Gunakan lokasi Mac**. Pilihan manual memakai koordinat perkiraan kota. Dalam mode otomatis, lokasi diperbarui saat aplikasi dibuka, setiap 30 menit, saat Mac bangun dan saat zona waktu sistem berubah. Layanan Apple mencari kota dan zona waktu. Jika layanan sementara gagal, Washol memakai lokasi terakhir dan mencoba lagi setelah dua menit. Memilih kota manual menghentikan pembaruan otomatis.
+1. Buka **Washol**. Jadwal awal menggunakan pilihan manual **Kota Administrasi Jakarta Pusat**. Pilihan lama “Jakarta” dengan koordinat dan zona bawaan mengikuti wilayah ini.
+2. Klik nama kota di kiri bawah. Pilih salah satu dari 25 kota atau pilih **Gunakan lokasi Mac**. Pilihan manual memakai wilayah kota dan titik acuannya. Dalam mode otomatis, lokasi diperbarui saat aplikasi dibuka, setiap 30 menit, saat Mac bangun dan saat zona waktu sistem berubah. Layanan Apple mencari kota dan zona waktu. Jika layanan sementara gagal, Washol memakai lokasi terakhir dan mencoba lagi setelah dua menit. Memilih kota manual menghentikan pembaruan otomatis.
 3. Klik lonceng untuk mengaktifkan atau mematikan notifikasi. Pengingat awalnya nonaktif. Aktifkan hanya pada satu versi Washol agar tidak menerima dua pemberitahuan.
 4. Tekan Esc, ⌘M, tombol minus, atau klik di luar panel untuk menyembunyikannya. Klik hitung mundur hijau di menu bar untuk membuka kembali. Saat pemilih kota terbuka, Esc menutup pemilih terlebih dahulu.
 5. **Keluar** menghentikan aplikasi. Jika ingin membatalkan pengingat yang sudah dijadwalkan, matikan lewat lonceng sebelum keluar.
@@ -13,7 +13,7 @@ Aplikasi menu bar untuk Mac Apple Silicon dengan macOS 14 atau lebih baru. Aplik
 
 Panel mengikuti tema Mac. Gunakan ⌘+ dan ⌘− untuk mengatur ukuran teks antara 100% dan 200%. Tekan ⌘0 untuk kembali ke ukuran awal. Gulir untuk melihat kontrol yang berada di bawah layar.
 
-Jadwal diperkirakan secara lokal dengan [perhitungan Rust](../src-tauri/src/schedule.rs). Waktu bisa berbeda dari masjid setempat. Pengingat memakai antrean macOS hingga 12 hari termasuk hari ini. Mode Fokus dan tidur perangkat dapat memengaruhi pengiriman. Bila dialog izin menutup panel, buka kembali dari menu bar.
+Saat data SIHAT belum tersedia, Washol menandai [hasil hitungan lokal](../src-tauri/src/schedule.rs) dengan “Perkiraan” di panel dan pengingat. Waktu bisa berbeda dari masjid setempat. Pengingat memakai antrean macOS hingga 12 hari termasuk hari ini. Mode Fokus dan tidur perangkat dapat memengaruhi pengiriman. Bila dialog izin menutup panel, buka kembali dari menu bar.
 
 Pilihan terakhir, termasuk koordinat dan zona waktu, disimpan di `~/Library/Application Support/id.imangainer.washol.tauri/settings.json`. Memilih kota manual mengganti lokasi terakhir di berkas ini.
 
@@ -58,6 +58,29 @@ Untuk membuat paket saja, jalankan `npm run mac` atau `npm run mac:local`. Uji i
 | Washol sudah terpasang di /Applications | Varian dipasang ulang atau diganti | Paket diganti di lokasi yang sama. |
 | Washol masih aktif, identitas paket berbeda, atau ada dua instalasi | Pembaruan dimulai | Pemasang berhenti sebelum mengganti paket. |
 
+### Jadwal SIHAT offline
+
+Selama menunggu persetujuan, `src-tauri/data/sihat.json` berisi `{}`. Jalankan `python3 -B scripts/test_sync_sihat.py` dan `cargo test --locked --manifest-path src-tauri/Cargo.toml` untuk menguji impor, pemilihan wilayah, dan pergantian tanggal secara lokal. Data contoh tetap terpisah dari paket aplikasi.
+
+Setelah [akses disetujui](https://sihat.kemenag.go.id/pengembang), gunakan data sesuai cakupan izin, termasuk distribusi offline. Sediakan token pribadi lewat variabel lingkungan `SIHAT_TOKEN` hanya pada proses sinkronisasi. Hindari memasukkan token ke repositori, aplikasi atau log. Lihat [dokumentasi API SIHAT](https://sihat.kemenag.go.id/pengembang/dokumentasi).
+
+```sh
+python3 scripts/sync_sihat.py --list
+python3 scripts/sync_sihat.py --kode 3171 --bulan 2026-12
+```
+
+Contoh menggunakan Kota Administrasi Jakarta Pusat. Ambil kode dari daftar wilayah yang diizinkan. Daftar disimpan di `src-tauri/target/` selama bulan berjalan. Ulangi untuk setiap wilayah dan bulan yang akan didukung. Sertakan bulan berikutnya agar Subuh besok dan pengingat hingga 11 hari ke depan tetap tercakup.
+
+Untuk impor tanpa jaringan, gunakan dua respons JSON asli yang tepercaya dari endpoint `wilayah/kabupaten` dan `jadwal-salat/bulanan`. Validasi format dan kecocokan kode tidak membuktikan asal berkas.
+
+```sh
+python3 scripts/sync_sihat.py --kode 3171 --bulan 2026-12 --wilayah wilayah.json --file bulanan.json
+```
+
+Skrip memeriksa pasangan kode dan nama, bulan, zona, serta urutan lima waktu. Baris dengan waktu yang hilang atau rusak dilewati. Jadwal valid yang tersimpan tetap dipakai. Tanggal ganda atau di luar bulan permintaan membatalkan impor. Periksa jumlah hari yang diperbarui, lalu jalankan ulang tes dan bangun ulang aplikasi. Paket tertanam saat kompilasi. Aplikasi yang sudah terpasang tidak mengambil pembaruan dari API.
+
+Sebelum rilis, cocokkan kelima jam pada panel dan pengingat dengan sumber asli untuk wilayah dan tanggal setempat yang sama. Target selisih nol menit. Periksa juga pergantian sumber setelah Isya sesuai [keputusan jadwal](adr/0001-jadwal-kemenag.md).
+
 ### Migrasi Mac dari versi Swift
 
 Cadangkan kedua aplikasi dan pengaturan sebelum mengganti paket. Tutup aplikasi lama, jalankan [versi pemeliharaan Swift](https://github.com/husain-bolt/washol-app/tree/legacy/swift) dengan `--retire`, lalu periksa `--migration-status` untuk memastikan startup mati dan antrean kosong. Pasang paket Tauri di `/Applications/Washol.app` dengan identitas tetap `id.imangainer.washol.tauri`. Pindahkan paket prototipe dari folder Applications. Pertahankan pilihan pengguna untuk startup dan pengingat. macOS mungkin meminta izin lokasi kembali setelah pembaruan bertanda tangan lokal.
@@ -76,7 +99,7 @@ tail -f "$log"
 
 Tekan Ctrl+C setelah `checks=done` untuk berhenti membaca log.
 
-- **Given** perangkat mendukung Touch Bar, **When** panel aktif, **Then** App Controls dan Control Strip lokal menampilkan salat dan jam yang sama. Periksa dua tampilan fisik dan ketuk indikator saat aplikasi lain aktif.
+- **Given** perangkat mendukung Touch Bar dan Show Control Strip aktif, **When** panel Washol disembunyikan dan fokus pindah ke YouTube Music, **Then** Control Strip build lokal tetap menampilkan nama salat dan jam adzan berikutnya. Ketuk indikator untuk membuka kembali panel, lalu periksa jam yang sama di App Controls.
 - **Given** akses lokasi diizinkan, **When** pemeriksaan satu kali selesai, **Then** penanda kota dan zona bernilai benar dan terdapat lima jadwal hari ini serta besok. Pemeriksaan tidak menyimpan hasil lokasi. Untuk memakai lokasi tersebut pada jadwal, pilih **Gunakan lokasi Mac** di panel.
 - **Given** izin notifikasi tersedia, **When** macOS menerima satu permintaan uji, **Then** periksa hasil pengiriman sekitar 11 detik kemudian. `accepted` menandai penerimaan antrean. `foreground=1` menandai panggilan sistem saat aplikasi aktif dan `in-center=yes` menandai notifikasi ada di Pusat Pemberitahuan. Periksa banner dan suara secara terpisah.
 - **Given** izin ditolak atau layanan tidak menjawab, **When** uji berakhir, **Then** pilihan jadwal dan sakelar pengingat tetap sama. Periksa izin Washol di Pengaturan Sistem sebelum mengulang.
@@ -107,13 +130,13 @@ npm run win
 
 Dengan toolchain Windows x64 dan konfigurasi Cargo standar, installer `*-setup.exe` dibuat di `src-tauri/target/release/bundle/nsis/`. Jalankan `npm run tauri -- dev` untuk menguji perubahan tanpa membuat installer. [Panduan installer Windows Tauri](https://v2.tauri.app/distribute/windows-installer/).
 
-- **Given** Washol baru dipasang, **When** aplikasi dibuka, **Then** panel menampilkan lima jadwal Jakarta dan hitung mundur.
+- **Given** Washol baru dipasang, **When** aplikasi dibuka, **Then** panel menampilkan lima jadwal Kota Administrasi Jakarta Pusat dan hitung mundur.
 - **Given** panel disembunyikan, **When** ikon Washol di system tray diklik, **Then** panel terbuka kembali dan tooltip ikon menunjukkan hitung mundur terkini.
 - **Given** pengguna memilih Jayapura dan menjalankan ulang Washol, **When** jadwal dimuat, **Then** pilihan Jayapura tersimpan dan jadwal mengikuti zona waktunya.
 
 ### Lokasi dan hitung mundur di Windows 11
 
-Klik nama kota dan pilih **Gunakan lokasi laptop**. Washol menghitung jadwal dari koordinat layanan lokasi Windows dan zona waktu laptop. Periksa zona waktu di **Pengaturan → Waktu & bahasa → Tanggal & waktu** saat bepergian. Pilihan kota manual memakai zona kota dan menghentikan pembaruan lokasi.
+Klik nama kota dan pilih **Gunakan lokasi laptop**. Mode otomatis Windows memakai perkiraan dari koordinat dan zona waktu laptop karena nama kabupaten/kota belum teridentifikasi. Untuk menggunakan jadwal SIHAT yang sudah dikemas, pilih kota secara manual. Periksa zona waktu di **Pengaturan → Waktu & bahasa → Tanggal & waktu** saat bepergian. Pilihan kota manual memakai zona kota dan menghentikan pembaruan lokasi.
 
 - **Given** izin lokasi tersedia, **When** pengguna memilih lokasi laptop, **Then** panel menampilkan mode otomatis, zona waktu Windows, dan jadwal untuk koordinat laptop. Buka ulang Washol untuk memeriksa pilihan tersimpan.
 - **Given** akses lokasi ditolak, **When** pengguna meminta lokasi, **Then** jadwal sebelumnya tetap tersedia, pengguna bisa membuka pengaturan lokasi Windows atau memilih kota manual.
@@ -163,8 +186,8 @@ Untuk menampilkan fitur baru, tambahkan bagian di dalam `.features` menggunakan 
 
 ## Kriteria penerimaan
 
-- **Given** aplikasi baru dibuka tanpa izin sistem, **When** jadwal dimuat, **Then** tampil lima salat untuk Jakarta, label pilihan manual, dan hitung mundur.
-- **Given** jadwal Jakarta, **When** pengguna memilih Jayapura, **Then** jadwal dan tanggal mengikuti zona Jayapura serta pilihan tersimpan.
+- **Given** aplikasi baru dibuka tanpa izin sistem, **When** jadwal dimuat, **Then** tampil lima salat untuk Kota Administrasi Jakarta Pusat, label pilihan manual, dan hitung mundur.
+- **Given** jadwal Jakarta Pusat, **When** pengguna memilih Jayapura, **Then** jadwal dan tanggal mengikuti zona Jayapura serta pilihan tersimpan.
 - **Given** waktu Isya telah lewat, **When** hitung mundur diperbarui, **Then** kartu menyebut Subuh besok dan daftar tetap untuk hari ini hingga tengah malam setempat.
 - **Given** panel disembunyikan, **When** ikon menu bar diklik, **Then** panel yang sama kembali dengan waktu terkini.
 - **Given** login Swift telah dinonaktifkan, **When** pengguna mengaktifkan buka saat masuk, **Then** hanya Washol baru yang terdaftar dan status tetap sesuai setelah aplikasi dibuka ulang.
