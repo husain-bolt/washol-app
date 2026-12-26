@@ -10,7 +10,7 @@ Washol shows a live countdown in the Mac menu bar and above the Windows taskbar.
 | **Users** | Indonesian-speaking Muslims who spend long hours at a laptop |
 | **Platform** | macOS 14+ on Apple Silicon, Windows 11 x64, in Indonesian |
 | **Stack** | Tauri 2, Rust, React 19, TypeScript, native AppKit (Mac) and Win32 (Windows), GSAP for the landing page |
-| **Status** | In beta. Mac 0.1.5, Windows 0.1.3. No public launch or user research yet |
+| **Status** | In beta. Version 0.1.5 on Mac and Windows. No public launch or user research yet |
 
 ## Highlights
 
@@ -54,16 +54,18 @@ kept after a restart and stays on screen when a monitor is unplugged.
 
 ### 2. Rebuilding early to reach Windows
 
-**Insight.** The first version was written in Swift and could only run on a Mac.
+**Insight.** The first version was written in Swift and could only run on a Mac. Washol also stays open all day next to
+heavier work apps, so it should take as little of people's memory as possible.
 
-**Decision.** I tried a Flutter shell, then moved to Tauri on the same day. One Rust schedule engine and one React panel
-serve both platforms. Native code handles the parts people expect to feel native, such as the menu bar, reminders and
+**Decision.** I tried a Flutter shell, then chose Tauri on the same day because I wanted the lighter option. Tauri uses
+the web view already built into the computer. One Rust schedule engine and one React panel serve both platforms. Native code handles the parts people expect to feel native, such as the menu bar, reminders and
 the Windows indicator.
 
 **Trade-off.** Reminders and opening at login work on Mac only for now. The download section lists what each platform has.
 
 **Outcome.** The new version replaced the Swift app two days after its first commit. The old code is archived, with a
-migration path that prevents double reminders.
+migration path that prevents double reminders. With the panel closed, the Mac app uses about 77 MB of memory, measured
+once on one Mac on 26 December and including its web view helpers.
 
 ### 3. Measuring accuracy before fixing it
 
@@ -156,7 +158,7 @@ Every release or milestone, with the problem it solved or the value it added.
 
 | Date | Release | Problem solved or value added |
 | --- | --- | --- |
-| 20 Dec | Flutter trial | Explored a shared Mac and Windows app; later archived |
+| 20 Dec | Flutter trial | Explored a shared Mac and Windows app; set aside for a lighter option |
 | 20 Dec | Design system | Sets one standard for colour, type, spacing and wording |
 | 20 Dec | Rebuild in Tauri | Opens the way to Windows with a shared schedule engine |
 | 20 Dec | Choice of 25 cities, light and dark themes | Works without location access and follows the computer's theme |
@@ -190,4 +192,5 @@ Every release or milestone, with the problem it solved or the value it added.
 | 25 Dec | One place to install and update on Mac | Prevents duplicate copies |
 | 25 Dec | Logo in the menu bar, Mac beta 0.1.4 | Makes the countdown recognisable |
 | 26 Dec | Visual identity manual and new wordmark, Mac beta 0.1.5 | Keeps the logo consistent everywhere |
+| 26 Dec | Windows beta 0.1.5 | Brings both platforms to the same version |
 | 26 Dec | Shared rules for all AI agents, automatic design checks | Catches brand and contrast mistakes before release |
