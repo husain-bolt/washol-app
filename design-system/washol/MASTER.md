@@ -1,6 +1,6 @@
 # Design System Washol
 
-Versi 1.3.0
+Versi 1.5.0
 
 Standar desain Washol untuk desktop dan mobile. Gunakan token, komponen, dan pola interaksi bersama agar jadwal salat tetap mudah dibaca dan digunakan di setiap platform.
 
@@ -15,14 +15,16 @@ Washol menggunakan Tauri 2. Panel macOS mengikuti tema sistem. Pola mobile menja
 
 ## Fondasi
 
-### Identitas Fajar v2
+### Logo Washol
 
-Simbol Fajar v2 mempertemukan matahari dan mushaf terbuka. Lima sinar mewakili lima waktu salat. Hijau hutan `#214A33`, krem `#FCFAF2`, dan sage `#DEEBCC` menjadi dasar tampilan. Pertahankan proporsi simbol dan sediakan ruang kosong sekurangnya seperempat lebar simbol di luar batas gambar tampak.
+Gunakan satu logo untuk panel, halaman unduhan dan dokumentasi. [Panduan identitas visual dan standar grafis](identitas.html) menjelaskan makna Fajar v2, bentuk huruf, ruang bebas, ukuran minimum dan contoh pemakaian. Lihat juga [strategi merek](../../docs/strategi-merek.md) untuk pesan dan nada bicara.
+
+Logo horizontal menggabungkan simbol Fajar v2 dan [huruf Washol](../../assets/Washol/wordmark.svg) dalam satu SVG berasio 4 banding 1. Jalankan `npm run design` untuk menghasilkan varian dari simbol hijau, kurva huruf dan token `color.wordmark`. Perintah `npm run design:check` memeriksa salinan di `public/` dan `landing/`.
 
 | Aset | Penggunaan |
 | --- | --- |
-| [Simbol hijau](../../assets/Fajar-v2/Washol-Hijau.svg) | Logo di permukaan terang. Di panel, padukan dengan nama Washol dan sembunyikan pengulangan simbol dari pembaca layar. |
-| [Simbol putih](../../assets/Fajar-v2/Washol-Putih.svg) | Logo di permukaan gelap dengan latar yang cukup kontras. |
+| [Logo hijau](../../public/washol.svg) dan [logo putih](../../public/washol-white.svg) | Tinggi 30 pada panel, 36 di navigasi web lebar, 30 di ponsel dan 32 di kaki halaman. Pakai putih di atas bidang gelap. Sediakan ruang bebas minimal seperempat lebar simbol di sekeliling logo. |
+| [Simbol hijau](../../assets/Fajar-v2/Washol-Hijau.svg) dan [simbol putih](../../assets/Fajar-v2/Washol-Putih.svg) | Favicon atau indikator yang ruangnya terbatas. Sembunyikan simbol dekoratif dari pembaca layar. |
 | [Ikon aplikasi PNG](../../assets/Fajar-v2/Washol-Icon.png) dan [ICNS](../../assets/Fajar-v2/Washol.icns) | Gunakan ICNS di macOS. Pakai sumber master untuk membuat ekspor sesuai mask dan bidang aman sistem target. |
 | [Template monokrom 18 pt](../../assets/Fajar-v2/WasholTemplate.png) | Untuk ikon yang diwarnai oleh macOS. Gunakan varian 2× dan 3× sesuai skala. |
 
@@ -37,7 +39,7 @@ Gunakan nama token sesuai peran dan ikuti tampilan sistem. Definisikan nilai war
 | `color.canvas` | `#FCFAF2` | `#101B15` | Latar dasar panel atau halaman. |
 | `color.surface` | `#FFFFFF` | `#17261D` | Latar kartu, daftar, kolom pengaturan, dan dialog. |
 | `color.text` | `#1D2C23` | `#F5F3E8` | Teks dan ikon primer pada canvas atau surface. |
-| `color.wordmark` | `#214A33` | `#FFFFFF` | Nama Washol di samping logo pada panel. |
+| `color.wordmark` | `#214A33` | `#FFFFFF` | Warna seluruh logo horizontal di panel dan di web. |
 | `color.schedule` | `#1D2C23` | `#FFFFFF` | Semua jam jadwal serta nama dan ikon salat mendatang, termasuk baris yang disorot. |
 | `color.muted` | `#526357` | `#B0BFB2` | Metadata dan teks sekunder pada canvas atau surface. |
 | `color.border` | `#D6DFC9` | `#37483E` | Garis pemisah dekoratif. |
@@ -60,7 +62,7 @@ Pasangan isi yang dipakai adalah `on-brand / brand`, `on-brand-soft / brand-soft
 
 ### Tipografi
 
-Gunakan font sistem. Pakai rupa rounded sistem macOS untuk nama aplikasi dan hitung mundur bila tersedia. Gunakan angka tabular untuk jam dan durasi agar lebar angka tetap. Ukuran di tabel adalah acuan pada skala teks awal. Gunakan pt di Apple, sp pada teks Android, dan gaya teks setara yang mengikuti skala sistem pada desktop. Untuk dokumentasi web, padankan skala dengan rem.
+Gunakan font sistem untuk teks, termasuk nama Washol di dalam kalimat. Logo memakai kurva vektor tetap. Pakai rupa rounded sistem macOS untuk hitung mundur bila tersedia. Gunakan angka tabular untuk jam dan durasi agar lebar angka tetap. Ukuran di tabel adalah acuan pada skala teks awal. Gunakan pt di Apple, sp pada teks Android, dan gaya teks setara yang mengikuti skala sistem pada desktop. Untuk dokumentasi web, padankan skala dengan rem.
 
 | Token | Desktop, ukuran dan tinggi baris | Mobile, ukuran dan tinggi baris | Bobot dan peran |
 | --- | --- | --- | --- |
@@ -111,6 +113,17 @@ Untuk Reduce Motion, hapus gerakan dekoratif, hindari shimmer dan transisi posis
 | Indikator menu bar | Nama salat dan hitung mundur dalam badge. Tinggi visual acuan 20 pt dan radius 6 pt. Gunakan “Washol” saat jadwal belum tersedia. | Kontrol membuka atau menutup panel. Beri nama aksi dan nilai status yang dapat dibaca saat fokus. Jaga tinggi dan lebar digit stabil. |
 | Indikator Touch Bar | App Controls tampil saat panel aktif dan memuat salat, hitung mundur, dan jam. Control Strip memuat nama salat dan jam pada dua baris. Gunakan “Washol” saat jadwal belum tersedia. | Ketuk untuk menukar visibilitas panel. Control Strip adalah integrasi opsional yang bergantung pada perangkat dan macOS serta memakai API privat. Permukaan utama menyediakan jadwal lengkap. |
 
+### Simulasi jadwal contoh
+
+Halaman pengenalan memakai kontrol contoh yang terasa lembut dan menyatu dengan kartu. Kelompokkan pilihan kota, tanggal, dan zona sebagai satu panel konteks; kelompokkan jam simulasi dan rel waktunya sebagai panel pengatur. Gunakan latar sage sangat lembut, sudut membulat, serta chevron dan penanda vektor alih-alih tampilan kontrol formulir mentah. Hindari garis tegas dan tata letak kaku yang memisahkan label dari kontrolnya.
+
+| Komponen | Anatomi dan varian | Perilaku dan semantik |
+| --- | --- | --- |
+| Panel contoh jadwal | Label kecil “Contoh jadwal”, kontrol pilih lebar penuh dengan chevron kanan, lalu tanggal dan zona waktu dengan penanda titik. Latar sage lembut dan sudut 20 CSS px. | Label terhubung ke kontrol pilih. Tinggi kontrol minimal 44 CSS px; nama kota panjang memakai elipsis dengan `title` utuh. Saat kota berubah, perbarui tanggal, zona, jadwal, penanda, dan hitung mundur bersamaan. |
+| Panel jam simulasi | Label “Jam simulasi”, nilai waktu tabular dalam kapsul terang, rel dengan isian `brand` dan lima penanda waktu salat, thumb bulat 24 CSS px di dalam area sentuh 44 CSS px, serta petunjuk singkat. | Slider native mendukung panah keyboard. Menggeser rel menetapkan menit; simulasi langsung berjalan lagi dengan detik. `aria-valuetext` menyebut waktu dan zona. Saat waktu salat tercapai, perbarui kartu, sorotan, dan penanda tanpa hitung mundur negatif. Hormati Reduce Motion dengan mematikan transisi dekoratif. |
+
+Gunakan fokus keyboard yang jelas pada kontrol pilih dan rel; hover atau tekan thumb memakai perubahan skala tanpa menggeser tata letak. Biarkan panel tumbuh dan bungkus label atau petunjuk dengan rapi saat teks diperbesar. Tampilkan jadwal contoh dengan kontrol nonaktif sebelum simulasi siap. Tampilkan petunjuk menggeser jam setelah kontrol aktif.
+
 ### Aksi dan umpan balik
 
 | Komponen | Anatomi dan varian | Perilaku dan semantik |
@@ -139,7 +152,7 @@ Mulai dari `brand` dan `on-brand` untuk tombol utama, `surface` dengan `outline`
 
 Gunakan Bahasa Indonesia dan kalimat singkat. Urutan salat adalah **Subuh, Zuhur, Asar, Magrib, Isya**. Tulis jam jadwal dalam format 24 jam `HH:mm` dan hitung mundur visual dalam `HH:mm:ss`. Bacaan durasi menyebut satuan, misalnya “2 jam 14 menit menuju Asar”. Tampilkan “Kementerian Agama Republik Indonesia” untuk jadwal SIHAT dan “Perkiraan” untuk hitungan lokal. Jika sumber Subuh besok berbeda, beri label tersendiri pada daftar hari ini.
 
-Gunakan zona waktu lokasi untuk jam dan tanggal ketika tersedia, serta zona perangkat saat zona lokasi belum diketahui. Ketika yang berikutnya jatuh pada hari berikutnya, tulis “Subuh besok pukul 04:39”. Pertahankan tanggal dan daftar hari ini sampai hari berganti menurut zona jadwal. Setelah tengah malam, bangun ulang daftar dan sorotan. Saat waktu tiba, lanjutkan ke salat berikutnya tanpa hitung mundur negatif.
+Gunakan zona waktu lokasi untuk jam dan tanggal ketika tersedia, serta zona perangkat saat zona lokasi belum diketahui. Ketika yang berikutnya jatuh pada hari berikutnya, tulis “Subuh besok pukul 04:39”. Pertahankan tanggal dan daftar hari ini sampai hari berganti menurut zona jadwal. Setelah tengah malam, bangun ulang daftar dan sorotan. Saat waktu tiba, lanjutkan ke salat berikutnya tanpa hitung mundur negatif. Pada simulasi halaman pengenalan, tampilkan jam berjalan dalam `HH:mm:ss` dan hitung mundur yang turun per detik; umumkan pergantian salat berikutnya secara sopan, bukan setiap detik.
 
 ### Status lokasi, jadwal, dan izin
 
@@ -171,9 +184,9 @@ Beri judul dengan nama salat, seperti “Pengingat Asar”, lalu tulis konteks w
 
 ### Panel Tauri
 
-Sejak versi 1.2.0, gunakan `wordmark` untuk judul Washol. Tampilkan hanya centang di kolom status waktu yang lewat. Sediakan keterangan “Waktu sudah lewat” saat penunjuk berada di atas centang dan untuk pembaca layar. Centang menandai waktu, tanpa menyatakan bahwa pengguna sudah salat.
+Sejak versi 1.5.0, ganti pasangan simbol dan judul teks dengan satu gambar logo di dalam `h1` dengan `alt="Washol"`. Ikuti tema sistem. Tampilkan hanya centang di kolom status waktu yang lewat. Sediakan keterangan “Waktu sudah lewat” saat penunjuk berada di atas centang dan untuk pembaca layar. Centang menandai waktu, tanpa menyatakan bahwa pengguna sudah salat.
 
-Contoh pada Mac dengan jam simulasi dan pilihan kota manual tersedia untuk [tema terang](contoh/terang.png), [tema gelap](contoh/gelap.png), [setelah Isya](contoh/malam.png), dan [indikator menu bar](contoh/indikator.png).
+Arsip sebelum perubahan logo memperlihatkan jadwal pada Mac dengan jam simulasi dan pilihan kota manual untuk [tema terang](contoh/terang.png), [tema gelap](contoh/gelap.png), [setelah Isya](contoh/malam.png), dan [indikator menu bar](contoh/indikator.png).
 
 Tombol minus, Escape dan ⌘M menyembunyikan panel. Klik ikon untuk membukanya kembali. Dialog lokasi menerima fokus di pencarian. Escape menutup dialog dahulu lalu fokus kembali ke nama kota. Aksi lokasi meminta izin hanya atas permintaan. Tampilkan “Lokasi otomatis” atau “Pilihan manual” di bawah nama kota. Jelaskan interval pembaruan dan cara berhenti sebelum pengguna mengaktifkan lokasi otomatis. Pertahankan jadwal terakhir jika pencarian gagal.
 
@@ -210,6 +223,9 @@ Ukuran teks dan tinggi baris desktop dipetakan ke rem dan rasio. Ukuran geometri
 
 | Given | When | Then |
 | --- | --- | --- |
+| Panel dan halaman unduhan memakai font sistem berbeda. | Keduanya menampilkan logo. | Bentuk huruf, jarak, dan rasio sama. Setiap logo informatif memiliki satu nama aksesibel “Washol”. |
+| Latar logo terang atau gelap. | Tema panel berganti atau halaman dibuka pada lebar 320 px. | Logo hijau di bidang terang dan putih di bidang gelap tetap utuh tanpa menutupi kontrol. |
+| Satu salinan logo berubah sendiri. | Pemeriksaan desain berjalan. | Pemeriksaan gagal hingga salinan dibuat ulang dari sumber. |
 | Jadwal hari ini tersedia. | Salat berikutnya berubah atau hari berganti. | Nama, sorotan, tanggal, dan hitung mundur konsisten dengan zona jadwal. |
 | Baris salat disorot. | Waktu salat tiba. | Nama dan jam berubah dari semibold ke reguler, centang muncul, dan sorotan berpindah jika masih ada jadwal hari ini. |
 | Isya sudah lewat. | Panel dibuka sebelum tengah malam. | Kelima baris bercentang dan kartu menunjukkan Subuh besok. |
@@ -218,6 +234,8 @@ Ukuran teks dan tinggi baris desktop dipetakan ke rem dan rasio. Ukuran geometri
 | Tema gelap aktif, teks diperbesar, atau navigasi keyboard dipakai. | Pengguna membaca jadwal dan mengoperasikan kontrol utama. | Isi penting terbaca, fokus terlihat, dan aksi dapat diselesaikan. |
 | Tauri di Mac memakai tema terang atau gelap. | Panel dibuka dan ditutup. | Badge hijau tetap terlihat, angka stabil dan sudut panel mengikuti token. |
 | Token diubah tanpa regenerasi. | Build Tauri dimulai. | Pemeriksaan gagal dan menunjuk berkas yang perlu diperbarui. |
+| Simulasi jadwal contoh terbuka. | Pengguna menggeser jam atau membiarkan detik berjalan. | Jam dan hitung mundur memakai `HH:mm:ss`, salat berikutnya diperbarui, dan fokus keyboard tetap terlihat. |
+| Kota dengan nama panjang dipilih pada lebar 320 CSS px. | Pengguna melihat kontrol contoh jadwal. | Kontrol tetap di dalam kartu tanpa gulir horizontal; nama utuh tersedia lewat `title` saat terpotong elipsis. |
 | Komponen atau token diperbarui. | Dokumentasi dipublikasikan atau ditinjau. | Markdown dan HTML memakai aturan serta nilai yang sama. |
 
 ### Acuan repositori

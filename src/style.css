@@ -25,12 +25,9 @@ main {
 }
 header, footer, .heading, button, .search, .status {display: flex; align-items: center}
 header {gap: var(--space-2); margin-bottom: var(--space-3)}
-picture, img {display: block; width: var(--icon-logo); height: var(--icon-logo)}
-h1, .timer {font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif}
-h1 {
-  font-size: var(--type-title); line-height: var(--type-title-line);
-  font-weight: var(--type-title-weight); color: var(--wordmark); flex: 1;
-}
+h1 {flex: 1}
+h1 img {display: block; width: auto; height: var(--icon-logo)}
+.timer {font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif}
 h2, .hero strong {
   font-size: var(--type-section); line-height: var(--type-section-line);
   font-weight: var(--type-section-weight);

@@ -220,11 +220,12 @@ function App() {
 
   return <Symbols.Provider value={symbols}><main>
     <header>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcSet="/logo-light.svg" />
-        <img src="/logo.svg" alt="" />
-      </picture>
-      <h1>Washol</h1>
+      <h1>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcSet="/washol-white.svg" />
+          <img src="/washol.svg" width="120" height="30" alt="Washol" />
+        </picture>
+      </h1>
       {data.mac && <Preferences />}
       <button className="icon-only" aria-label="Sembunyikan panel" title="Sembunyikan panel (Esc)" onClick={hide}><Icon name="minus" /></button>
     </header>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Washol — Teman kerja pengingat waktu salat</title>
+  <meta name="description" content="Lihat hitung mundur dan jadwal salat di layar laptop. Kenali Washol untuk macOS dan Windows.">
+  <meta name="theme-color" content="#132b23">
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="demo.js"></script>
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/ScrollTrigger.min.js"></script>
+  <script defer src="hero.js"></script>
+</head>
+<body id="atas">
+<a href="#utama" class="skip">Lewati navigasi</a>
+<header class="site-header">
+  <div class="section-wrap header-inner">
+    <a class="logo" href="#atas"><img src="washol-white.svg" width="144" height="36" alt="Washol"></a>
+    <nav aria-label="Navigasi utama">
+      <a href="#demo">Cara kerja</a>
+      <a href="#cerita">Cerita kami</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="button button-outline" href="#platform">Unduh beta <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="utama" tabindex="-1">
+<section class="hero" data-scene aria-labelledby="hero-title">
+  <div class="hero-backdrop" aria-hidden="true">
+    <div class="hero-landscape"></div>
+    <div class="hero-dusk"></div>
+  </div>
+  <div class="section-wrap hero-intro">
+    <div class="hero-copy">
+      <h1 id="hero-title"><span>Teman kerja</span> <span>pengingat</span> <em>waktu salat.</em></h1>
+      <p>Pantau hitung mundur langsung di layar laptop. Atur jeda kerja untuk salat di awal waktu.</p>
+      <a href="#demo" class="button button-light">Lihat cara kerjanya <span class="button-arrow" aria-hidden="true">↓</span></a>
+    </div>
+    <div class="hero-scroll" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="section-wrap hero-showcase">
+    <figure class="hero-product">
+      <div class="product-camera" role="img" aria-label="Ilustrasi Washol di Mac. Indikator menunjukkan 12 menit menuju Asar pukul 15:20 dan panel menampilkan jadwal salat di samping catatan kerja.">
+        <div class="product-frame" aria-hidden="true">
+          <div class="product-screen">
+            <div class="desktop-bar">
+              <div class="desktop-menu"><b>Catatan</b><span>File</span><span>Edit</span><span>Tampilan</span></div>
+              <div class="desktop-countdown">
+                <img src="logo.svg" alt="" width="16" height="16">
+                <b>Asar <span>00:12:00</span></b>
+                <i class="product-signal"></i>
+              </div>
+              <span class="desktop-clock">Kam 15.08</span>
+            </div>
+            <div class="desktop-paper">
+              <div class="window-bar"><i></i><i></i><i></i></div>
+              <strong>Catatan hari ini</strong>
+              <p><span>✓</span> Tinjau laporan mingguan</p>
+              <p><span>✓</span> Kirim draf presentasi</p>
+              <em>Lanjut dari sini setelah Asar.</em>
+            </div>
+          </div>
+          <div class="product-base"></div>
+        </div>
+        <div class="product-panel" aria-hidden="true">
+          <img class="panel-identity" src="washol.svg" alt="" width="96" height="24">
+          <div class="panel-countdown">
+            <span>Asar pukul 15:20</span>
+            <strong>00:12:00</strong>
+            <small>menuju perkiraan waktu salat</small>
+          </div>
+          <div class="panel-schedule">
+            <div>Subuh <b>04:42</b></div>
+            <div>Zuhur <b>12:09</b></div>
+            <div class="panel-next">Asar <b>15:20</b></div>
+            <div>Magrib <b>18:18</b></div>
+            <div>Isya <b>19:28</b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Ilustrasi tampilan Washol di Mac</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="features">
+  <section id="demo" class="section-wrap feature" aria-labelledby="demo-title">
+    <div class="feature-copy">
+      <p class="tag">Cara kerja</p>
+      <h2 id="demo-title">Bingung bagi waktu kerja dan salat?</h2>
+      <p>Washol menampilkan hitung mundur menuju salat berikutnya di layar laptop. Kamu jadi tahu kapan perlu berhenti sejenak, lalu bisa lanjut kerja dengan tenang.</p>
+      <p>Coba simulasi ini: pilih kota dan geser jam untuk melihat jadwal dan hitung mundur ikut berubah. Setelah Isya, Washol menunjukkan sisa waktu menuju Subuh besok.</p>
+    </div>
+    <div class="feature-visual">
+      <div class="sim">
+        <div class="sim-context">
+          <label for="city">Contoh jadwal</label>
+          <div class="select-shell">
+            <select id="city" disabled title="Kota Administrasi Jakarta Pusat"><option value="Jakarta">Kota Administrasi Jakarta Pusat</option><option>Makassar</option><option>Jayapura</option></select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+          </div>
+          <p id="date">19 Februari 2026 · WIB</p>
+        </div>
+        <div class="timer"><span id="next">Asar pukul 15:20</span><b id="time">00:12:00</b>menuju perkiraan waktu salat</div>
+        <ol id="prayers" role="list">
+          <li class="row">Subuh <b>04:42</b></li>
+          <li class="row">Zuhur <b>12:09</b></li>
+          <li class="row selected">Asar · Berikutnya <b>15:20</b></li>
+          <li class="row">Magrib <b>18:18</b></li>
+          <li class="row">Isya <b>19:28</b></li>
+        </ol>
+        <div class="scrubber">
+          <div class="scrubber-head">
+            <label for="clock">Jam simulasi</label>
+            <output id="hour" for="clock" aria-live="off">15:08:00</output>
+          </div>
+          <div class="track-wrap">
+            <div class="track-markers" id="markers" aria-hidden="true"></div>
+            <input id="clock" type="range" min="0" max="1439" step="1" value="908" aria-describedby="scrubber-hint" disabled>
+          </div>
+          <p class="scrubber-hint" id="scrubber-hint" hidden>Geser untuk melompati waktu. Simulasi berjalan otomatis.</p>
+          <p class="scrubber-hint" id="demo-fallback">Pengatur jam belum tersedia.</p>
+        </div>
+        <p class="sr-only" id="announce" role="status" aria-live="polite"></p>
+        <small>Simulasi pada tanggal contoh. Gunakan jadwal setempat untuk beribadah.</small>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="cerita" class="story" aria-labelledby="story-title">
+  <div class="story-image" aria-hidden="true"></div>
+  <div class="section-wrap story-grid">
+    <div data-reveal>
+      <p class="tag">Cerita kami</p>
+      <h2 id="story-title">Kenapa kami membuat Washol</h2>
+    </div>
+    <div class="story-copy" data-reveal>
+      <p>Saat sedang fokus kerja, waktu salat kadang baru kita sadari setelah lewat. Kami membuat Washol supaya kamu bisa melihat berapa lama lagi menuju waktu salat langsung dari layar laptop. Dengan begitu, kamu bisa mengatur kapan berhenti sejenak dan bersiap untuk salat di awal waktu.</p>
+      <p>Nama Washol berasal dari <b>Wa</b>ktu <b>Shol</b>at.</p>
+    </div>
+  </div>
+</section>
+
+<section id="platform" class="section-wrap downloads" aria-labelledby="platform-title">
+  <div class="section-heading" data-reveal>
+    <h2 id="platform-title">Unduh Washol</h2>
+    <p class="platform-version">Beta · Gratis</p>
+  </div>
+  <div class="platform-options">
+    <article class="platform-option" data-reveal>
+      <h3>
+        <svg viewBox="0 0 16 16" width="26" height="26" aria-hidden="true" focusable="false">
+          <path d="M11.182 4.034c.475 0 2.203.045 3.331 1.695-.1.067-1.817 1.004-1.817 3.078 0 2.398 2.107 3.246 2.17 3.268-.012.056-.335 1.16-1.105 2.287-.686.992-1.405 1.979-2.498 1.979s-1.372-.636-2.638-.636c-1.232 0-1.671.658-2.671.658s-1.698-.919-2.498-2.047C2.53 12.99 1.777 10.931 1.777 8.975c0-3.134 2.039-4.795 4.045-4.795 1.066 0 1.95.701 2.616.701.635 0 1.628-.847 2.744-.847ZM10.696 0c.023.1.034.223.034.345 0 .89-.38 1.762-.887 2.375-.546.667-1.483 1.17-2.23 1.17a.89.89 0 0 1-.168-.017 1.582 1.582 0 0 1-.034-.29c0-.874.446-1.745.931-2.301C8.955.569 9.971.033 10.696 0Z" transform="translate(0 .2) scale(.95)"/>
+        </svg>
+        macOS
+      </h3>
+      <p class="platform-requirement">Beta 0.1.5 · macOS 14 ke atas · Apple Silicon</p>
+      <p class="platform-features">Hitung mundur di menu bar. Notifikasi dan buka otomatis khusus Mac.</p>
+      <a class="button platform-download" href="downloads/Washol_0.1.5_aarch64.dmg" download>Unduh untuk macOS <small>.dmg</small></a>
+      <details class="platform-install">
+        <summary>Cara pasang dan peringatan</summary>
+        <p>Buka DMG, lalu seret Washol ke folder Applications. Beta ini belum dinotarisasi Apple. Jika muncul peringatan pengembang, ikuti <a href="https://support.apple.com/en-us/102445">panduan Apple</a>.</p>
+      </details>
+    </article>
+    <article class="platform-option" data-reveal>
+      <h3>
+        <svg viewBox="0 0 16 16" width="26" height="26" aria-hidden="true" focusable="false">
+          <path d="M1 1h6.5v6.5H1zm7.5 0H15v6.5H8.5zM1 8.5h6.5V15H1zm7.5 0H15V15H8.5z"/>
+        </svg>
+        Windows
+      </h3>
+      <p class="platform-requirement">Beta 0.1.3 · Windows 11 · x64</p>
+      <p class="platform-features">Indikator bisa digeser. Buka panel dari ikon Washol di area notifikasi.</p>
+      <a class="button platform-download" href="downloads/Washol_0.1.3_x64-setup.exe" download>Unduh untuk Windows <small>.exe</small></a>
+      <details class="platform-install">
+        <summary>Cara pasang dan peringatan</summary>
+        <p>Jalankan installer untuk memasang Washol. Installer beta ini belum ditandatangani, sehingga Windows SmartScreen bisa menampilkan peringatan.</p>
+      </details>
+    </article>
+  </div>
+</section>
+<section id="faq" class="section-wrap feature faq" aria-labelledby="faq-title">
+  <div data-reveal><p class="tag">FAQ</p><h2 id="faq-title">Sering ditanyakan</h2></div>
+  <div class="faq-list" data-reveal>
+    <details><summary>Apakah Washol perlu akses lokasi?</summary><p>Kamu bisa memilih satu dari 25 kota tanpa memberi izin lokasi. Jika memakai lokasi otomatis, Washol menyimpan koordinat terakhir di laptop. Memilih kota manual menghentikan pembaruan lokasi.</p></details>
+    <details><summary>Bagaimana jadwal dihitung?</summary><p>Versi uji saat ini menampilkan “Perkiraan” berdasarkan posisi matahari, koordinat, dan zona waktu. Saat jadwal resmi sudah disertakan untuk wilayah dan tanggalmu, panel akan mencantumkan Kementerian Agama Republik Indonesia sebagai sumber. Mode otomatis Windows mengikuti zona waktu laptop. Pilihan manual mengikuti zona kota.</p></details>
+    <details><summary>Mengapa jamnya bisa berbeda dari masjid?</summary><p>Titik acuan kota, metode, dan pembulatan bisa berbeda. Washol belum memperhitungkan ketinggian tempat. Saat uji Bandung pada 21 Desember 2026, perkiraan Magrib lima menit lebih awal dari jadwal pembanding. Ikuti jadwal setempat untuk beribadah.</p></details>
+    <details><summary>Apakah Al-Qur’an sudah bisa dibaca di Washol?</summary><p>Belum. Saat ini kami berfokus pada jadwal salat dan hitung mundur di desktop.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="section-wrap footer-inner">
+    <a class="logo" href="#atas"><img src="washol.svg" width="128" height="32" alt="Washol"></a>
+    <a class="footer-top" href="#atas">Kembali ke atas <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+</body>
+</html>

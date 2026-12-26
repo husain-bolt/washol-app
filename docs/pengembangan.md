@@ -124,9 +124,42 @@ Klik nama kota dan pilih **Gunakan lokasi laptop**. Washol menghitung jadwal dar
 
 Pengingat salat dan buka saat masuk masih memakai integrasi macOS.
 
+## Standar lintas agen
+
+Tujuannya agar setiap perubahan yang terlihat pengguna mengikuti [Design System](../design-system/washol/MASTER.md), [Identitas Visual dan GSM](../design-system/washol/identitas.html) serta [strategi merek](strategi-merek.md), siapa pun yang mengerjakannya.
+
+Kelola aturan di [AGENTS.md](../AGENTS.md#standar-wajib-untuk-semua-agen) di akar repositori. Codex dan OpenCode memakai berkas ini. [Claude Code](../CLAUDE.md) dan [Gemini CLI](../GEMINI.md) mengimpornya. [GitHub Copilot](../.github/copilot-instructions.md) diarahkan ke aturan yang sama. Untuk alat lain, pilih `AGENTS.md` sebagai instruksi proyek atau lampirkan di awal sesi. Sertakan pedoman terkait saat menyerahkan pekerjaan kepada agen yang tidak mewarisi konteks.
+
+| Given | When | Then |
+| --- | --- | --- |
+| Agen menerima tugas yang memengaruhi pengguna. | Agen merancang atau meninjau perubahan. | Terapkan acuan sesuai bidangnya dan periksa hasil di permukaan yang terdampak. |
+| Logo diketik ulang di panel, varian web keliru, atau warna utama berbeda dari token. | Pengembang menjalankan `npm run design:check`, `npm run dev` atau `npm run build`. | Pemeriksaan gagal dan menyebut bagian yang perlu diperbaiki. |
+| Perubahan diajukan lewat pull request. | [Workflow desain](../.github/workflows/design.yml) berjalan. | Pemeriksaan desain dan tes regresi harus lulus. [Templat tinjauan](../.github/pull_request_template.md) meminta bukti visual atau alasan mengapa tampilan tidak terdampak. |
+
+Pemeriksaan membaca sumber statis panel dan halaman pengenalan, termasuk varian SVG, ukuran deklaratif, teks alternatif dan warna dasar. Bila struktur komponen berpindah, sesuaikan pemeriksa dan tes regresinya dalam perubahan yang sama. Verifikasi hasil render untuk ukuran akhir setelah CSS diterapkan, ruang bebas, tipografi, fokus, dan nada bahasa. Cantumkan apa yang belum dapat diuji.
+
+Workflow juga berjalan saat push ke `main`. Untuk memblokir penggabungan ketika pemeriksaan gagal, pengelola repositori perlu menetapkan **Periksa desain dan identitas Washol** sebagai pemeriksaan wajib di aturan cabang GitHub setelah workflow tersedia.
+
 ## Memperbarui desain
 
-Ubah tabel token di [MASTER.md](../design-system/washol/MASTER.md). Dari direktori utama proyek, jalankan `npm run design` untuk memperbarui [pratinjau](../design-system/washol/preview.html), `src/tokens.css`, dan `src-tauri/src/tokens.h` bersama-sama. Gunakan `npm run design:check` untuk memeriksa sinkronisasi, referensi CSS dan kontras kedua tema. Pemeriksaan ini otomatis berjalan sebelum `dev` dan `build`.
+Ubah tabel token di [MASTER.md](../design-system/washol/MASTER.md). Dari direktori utama proyek, jalankan `npm run design` untuk memperbarui [pratinjau](../design-system/washol/preview.html), `src/tokens.css`, dan `src-tauri/src/tokens.h` bersama-sama. Perintah tersebut juga menyusun logo horizontal di `public/` dan `landing/` dari [sumber vektor](../assets/README.md). Gunakan `npm run design:check` untuk memeriksa sinkronisasi logo, referensi CSS dan kontras kedua tema. Pemeriksaan ini otomatis berjalan sebelum `dev` dan `build`.
+
+Halaman pengenalan di [landing](../landing/index.html) memakai prinsip dan token visual yang sama dengan MASTER.md. Saat mengubah kontrol simulasi, perbarui panduan komponen di MASTER.md, halaman pengenalan, dan catatan verifikasi di [fase 1](fase-1.md), lalu periksa lebar 320–1440 CSS px serta fokus keyboard.
+
+## Landing page
+
+Buka [landing/index.html](../landing/index.html) langsung di browser untuk meninjau halaman. Gambar dan GSAP dimuat dari folder landing. Adegan pembuka GSAP dipisahkan dari simulasi jadwal, yang memakai data contoh dan dapat berjalan saat GSAP tidak termuat.
+
+Untuk menampilkan fitur baru, tambahkan bagian di dalam `.features` menggunakan `.section-wrap.feature`. Beri setiap bagian ID, judul yang terhubung lewat `aria-labelledby`, `.feature-copy` untuk penjelasan, dan `.feature-visual` bila ada visual atau demo. Pakai `data-reveal` untuk animasi masuk bila sesuai. Tautan yang sudah dipakai pengunjung, seperti `#demo`, tetap menunjuk ke bagian asalnya.
+
+| Given | When | Then |
+| --- | --- | --- |
+| Pengunjung membuka halaman | Melihat layar pertama | Judul, penjelasan, dan tombol muncul bertahap di tengah layar tanpa guliran. Ilustrasi dimulai di adegan berikutnya. |
+| Layar desktop cukup lebar dan tinggi | Pengunjung menggulir maju atau mundur | Warna latar beralih dari fajar ke senja. Laptop muncul setelah digulir dan panel Asar terangkat dari layar. Gradien meneruskan panorama ke latar krem saat simulasi masuk. Tautan ke demo dan unduhan langsung menuju bagiannya. |
+| Layar lebih kecil atau preferensi kurangi gerakan | Pengunjung menelusuri halaman | Teks dan ilustrasi berada pada adegan terpisah dalam alur gulir biasa. Pada preferensi kurangi gerakan, semua isi tampil statis. |
+| Pengunjung mengikuti tautan `#demo` atau menavigasi dengan keyboard | Mencapai simulasi | Judul dan kontrol bisa langsung dilihat dan digunakan. |
+| Halaman dibuka langsung dari berkas | GSAP gagal dimuat | Isi dan tautan tetap terlihat, dan demo tetap berjalan selama skrip demo termuat. |
+| Fitur baru siap ditampilkan | Pengembang menambahkannya di `.features` | Fitur mendapat judul dan tautannya sendiri tanpa mengedit timeline pembuka. |
 
 ## Kriteria penerimaan
 

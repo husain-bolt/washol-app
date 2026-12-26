@@ -1,5 +1,7 @@
 # Washol
 
+[Buka halaman pengenalan](landing/index.html) atau lihat [hasil pengujian fase 1](docs/fase-1.md).
+
 Washol menggunakan Tauri 2. Kode versi Swift dan alat migrasinya tersedia di [arsip Swift](https://github.com/husain-bolt/washol-app/tree/legacy/swift).
 
 Cari **Washol** di Launchpad atau buka **/Applications/Washol.app** di Mac Apple Silicon dengan macOS 14 atau lebih baru. Izinkan Lokasi dan Notifikasi. Jika panel tertutup saat izin muncul, klik Washol di menu bar. Menu bar menampilkan hitung mundur hijau dengan teks putih. Saat Washol aktif, Touch Bar menampilkan hitung mundur dan jam adzan berikutnya.
@@ -23,6 +25,10 @@ Jadwal perkiraan menggunakan ketinggian Matahari −20° untuk Subuh, −1° unt
 Notifikasi lokal dijadwalkan untuk hari ini dan hingga 11 hari berikutnya. Meski memilih Keluar, notifikasi yang sudah terjadwal bisa tetap muncul. Buka kembali aplikasi untuk memperbarui jadwal. Mode Fokus dan kondisi tidur Mac dapat menunda pemberitahuan.
 
 ## Design system
+
+Semua agen dan kontributor mengikuti [standar wajib Washol](AGENTS.md#standar-wajib-untuk-semua-agen). Jika alat tidak memuat instruksi proyek secara otomatis, sertakan `AGENTS.md` sebagai konteks awal. [Panduan pengembangan](docs/pengembangan.md#standar-lintas-agen) menjelaskan pemeriksaan otomatis dan tinjauan visual.
+
+[Lihat identitas visual dan standar grafis](design-system/washol/identitas.html) untuk makna dan penggunaan logo. [Indeks aset](assets/README.md) menyediakan berkas SVG dan PNG.
 
 [Buka dokumentasi visual](design-system/washol/preview.html) di browser untuk melihat contoh komponen dan membandingkan tema terang dan gelap. [Baca spesifikasi Markdown](design-system/washol/MASTER.md) untuk menerapkan standar Washol pada desktop dan mobile.
 

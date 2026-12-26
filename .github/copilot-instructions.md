@@ -1,0 +1,1 @@
+Ikuti [AGENTS.md](../AGENTS.md) di akar repositori saat merancang, mengubah dan meninjau Washol. Terapkan bagian “Standar wajib untuk semua agen”, termasuk Design System, GSM dan identitas Washol. Jalankan `npm run design:check` untuk perubahan dan laporkan hasil tinjauan visual yang relevan.

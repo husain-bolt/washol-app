@@ -4,7 +4,9 @@ import argparse
 import re
 import sys
 import unicodedata
+import xml.etree.ElementTree as ET
 from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -243,6 +245,112 @@ def render_header(tokens, values):
     return "\n".join(lines) + "\n"
 
 
+def logos(app, colors):
+    """Compose the same outlined logo for the two independently served sites."""
+    assets = app / "assets/Fajar-v2"
+    for source, copies in (
+        ("Washol-Hijau.svg", ("public/logo.svg", "landing/logo.svg")),
+        ("Washol-Putih.svg", ("public/logo-light.svg",)),
+    ):
+        for copy in copies:
+            yield app / copy, (assets / source).read_text(encoding="utf-8")
+    symbol = ET.parse(assets / "Washol-Hijau.svg").getroot()
+    letters = ET.parse(app / "assets/Washol/wordmark.svg").getroot()
+    if symbol.get("viewBox") != "0 0 256 256" or letters.get("viewBox") != "0 0 720 168":
+        raise ValueError("Periksa ukuran simbol atau huruf Washol sebelum menyusun logo.")
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    svg = ET.Element("svg", viewBox="0 0 1024 256")
+    ET.SubElement(svg, "title").text = "Washol"
+    svg.extend(symbol)
+    group = ET.SubElement(svg, "g", transform="translate(294 44)")
+    group.extend(letters.findall("{*}path"))
+    if [path.get("id") for path in group] != list("Washol") or any(
+        not path.get("d", "").strip() for path in group
+    ):
+        raise ValueError("wordmark.svg harus memuat enam kurva huruf Washol.")
+    ET.indent(svg)
+    for name, color in zip(("washol.svg", "washol-white.svg"), colors):
+        group.set("fill", color)
+        for path in symbol:
+            for key in ("fill", "stroke"):
+                if path.get(key) not in (None, "none"):
+                    path.set(key, color)
+        content = ET.tostring(svg, encoding="unicode") + "\n"
+        for folder in ("public", "landing"):
+            yield app / folder / name, content
+
+
+class BrandMarkup(HTMLParser):
+    """Inspect the static logo slots only. Ordinary mentions of Washol are text."""
+
+    def __init__(self):
+        super().__init__()
+        self.section = None
+        self.slot = None
+        self.images = {}
+        self.dark = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = attrs.get("class", "").split()
+        if tag in ("header", "footer"):
+            self.section = tag
+        if tag == "a" and "logo" in classes:
+            self.slot = self.section
+        if tag == "h1" and self.section == "header":
+            self.slot = "panel"
+        if tag == "source" and self.slot == "panel":
+            self.dark.append((attrs.get("media"), attrs.get("srcset")))
+        if tag == "img":
+            slot = "miniatur" if "panel-identity" in classes else self.slot
+            if slot:
+                self.images.setdefault(slot, []).append(
+                    tuple(attrs.get(k) for k in ("src", "width", "height", "alt"))
+                )
+
+    def handle_data(self, data):
+        if self.slot and data.strip():
+            raise ValueError(f"Logo {self.slot} harus memakai SVG utuh tanpa teks tambahan.")
+
+    def handle_endtag(self, tag):
+        if tag in ("a", "h1"):
+            self.slot = None
+        if tag in ("header", "footer"):
+            self.section = None
+
+    def require(self, slot, src, height, alt="Washol"):
+        expected = (src, str(height * 4), str(height), alt)
+        if self.images.get(slot) != [expected]:
+            raise ValueError(f'Logo {slot} harus memakai {src} {height * 4}×{height}, alt="{alt}".')
+
+
+def check_identity(app, tokens, values):
+    panel = BrandMarkup()
+    # Only the header is static JSX. The rest includes expressions and components.
+    source = (app / "src/main.tsx").read_text(encoding="utf-8")
+    header = re.search(r"<header\b.*?</header>", source, re.S)
+    panel.feed(header[0] if header else "")
+    panel.require("panel", "/washol.svg", 30)
+    if values["icon-logo"] != 30 or panel.dark != [("(prefers-color-scheme: dark)", "/washol-white.svg")]:
+        raise ValueError("Panel harus memakai icon.logo 30 dan washol-white.svg pada tema gelap.")
+
+    web = BrandMarkup()
+    web.feed((app / "landing/index.html").read_text(encoding="utf-8"))
+    web.require("header", "washol-white.svg", 36)
+    web.require("footer", "washol.svg", 32)
+    web.require("miniatur", "washol.svg", 24, alt="")
+
+    for path, keys in (
+        (app / "landing/style.css", ("forest", "cream", "sage")),
+        (HERE / "identitas.html", ("ink", "paper", "sage")),
+    ):
+        css = path.read_text(encoding="utf-8")
+        colors = dict(re.findall(r"--([\w-]+)\s*:\s*(#[0-9a-fA-F]+)\s*(?=[;}])", css))
+        for key, token in zip(keys, ("wordmark", "canvas", "brand-soft")):
+            if colors.get(key, "").upper() != tokens[token][0].upper():
+                raise ValueError(f"{path.name} --{key} harus sesuai color.{token} terang.")
+
+
 def build():
     markdown = (HERE / "MASTER.md").read_text(encoding="utf-8")
     template = (HERE / "preview.template.html").read_text(encoding="utf-8")
@@ -268,6 +376,7 @@ def build():
     app = HERE.parents[1]
     values = dimensions(markdown)
     verify_contrast(tokens)
+    check_identity(app, tokens, values)
     theme = render_theme(tokens) + "\n" + render_sizes(values)
     styles = (app / "src/style.css").read_text(encoding="utf-8")
     missing = set(re.findall(r"var\(--([a-z0-9-]+)\)", template + styles)) - tokens.keys() - values.keys()
@@ -287,6 +396,7 @@ def build():
     preview = template.replace("<!doctype html>", "<!doctype html>\n<!-- Dibuat dari MASTER.md dengan build-preview.py. -->", 1)
 
     return {
+        **dict(logos(app, tokens["wordmark"])),
         HERE / "preview.html": preview,
         app / "src/tokens.css": "/* Dibuat dari MASTER.md dengan build-preview.py. */\n" + theme + "\n",
         app / "src-tauri/src/tokens.h": render_header(tokens, values),
@@ -301,12 +411,12 @@ def main():
     for output, content in build().items():
         if not output.is_file() or output.read_text(encoding="utf-8") != content:
             if args.check:
-                stale.append(output.name)
+                stale.append(str(output.relative_to(HERE.parents[1])))
             else:
                 output.write_text(content, encoding="utf-8")
     if stale:
         sys.exit(", ".join(stale) + " belum sinkron. Jalankan npm run design dari direktori utama proyek.")
-    print("Pratinjau, token Tauri dan kontras sesuai MASTER.md.")
+    print("Logo, pratinjau, token Tauri dan kontras sesuai MASTER.md.")
 
 
 if __name__ == "__main__":
