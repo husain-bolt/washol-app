@@ -3,7 +3,7 @@ name: Build Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, ci/windows-local-schedule-20261223]
     paths: [.github/workflows/windows-installer.yml]
 
 permissions:
@@ -35,19 +35,34 @@ jobs:
       - name: Uji design system
         run: py -3 design-system/washol/test_design.py
 
-      - name: Buat installer NSIS x64
-        run: npm run win -- --target x86_64-pc-windows-msvc --ci -- --locked
+      - name: Pastikan build uji memakai perhitungan lokal
+        run: |
+          $bundle = Get-Content -Raw 'src-tauri/data/sihat.json' | ConvertFrom-Json -AsHashtable
+          if ($bundle.Count -ne 0) { throw 'Paket SIHAT harus kosong untuk build uji lokal.' }
+        if: github.ref_name == 'ci/windows-local-schedule-20261223'
 
-      - name: Jalankan tes Rust di Windows x64
-        run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
+      - name: Buat installer NSIS x64
+        id: nsis
+        run: npm run win -- --target x86_64-pc-windows-msvc --ci -- --locked
 
       - name: Pasang installer dan uji indikator dari aplikasi terpasang
         run: |
-          $installers = @(Get-ChildItem 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe')
-          if ($installers.Count -ne 1) { throw "Diharapkan 1 installer, ditemukan $($installers.Count)." }
-          ./scripts/check-windows.ps1 -Installer $installers[0].FullName -TestDrag
+          try {
+            $installers = @(Get-ChildItem 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe')
+            if ($installers.Count -ne 1) { throw "Diharapkan 1 installer, ditemukan $($installers.Count)." }
+            ./scripts/check-windows.ps1 -Installer $installers[0].FullName -TestDrag
+          } catch {
+            $message = $_.Exception.ToString().Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=Uji installer Washol::$message"
+            throw
+          }
+
+      - name: Jalankan tes Rust di Windows x64
+        if: ${{ !cancelled() && steps.nsis.outcome == 'success' }}
+        run: cargo test --locked --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
       - name: Unggah installer
+        if: ${{ !cancelled() && steps.nsis.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: Washol-Windows-x64
