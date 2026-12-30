@@ -38,7 +38,7 @@ class DesignTests(unittest.TestCase):
         (self.app / "public").mkdir()
         for name in ("assets/Fajar-v2/Washol-Hijau.svg", "assets/Fajar-v2/Washol-Putih.svg",
                      "assets/Washol/wordmark.svg", "src/main.tsx", "src/style.css",
-                     "landing/index.html", "landing/style.css"):
+                     "landing/index.html", "landing/style.css", "landing/illustrations.html"):
             (self.app / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(HERE.parents[1] / name, self.app / name)
         for name in ("build-preview.py", "preview.template.html", "MASTER.md", "identitas.html"):
@@ -84,6 +84,63 @@ class DesignTests(unittest.TestCase):
             self.assertIn(name, self.generate("--check", success=False))
             self.generate()
         self.generate("--check")
+
+    def test_urban_page_shares_copy_and_downloads(self):
+        landing = self.app / "landing"
+        source = landing / "index.html"
+        urban = landing / "urban.html"
+        self.generate()
+        original = source.read_text(encoding="utf-8")
+        updated = original.replace("Teman kerja", "Teman di kantor").replace("downloads/", "beta/")
+        source.write_text(updated, encoding="utf-8")
+        self.assertIn("urban.html", self.generate("--check", success=False))
+        self.generate()
+        page = urban.read_text(encoding="utf-8")
+        self.assertIn('href="urban.css"', page)
+        self.assertIn('src="urban.js"', page)
+        self.assertNotIn('src="hero.js"', page)
+        self.assertEqual(page.split("<body", 1)[1], updated.split("<body", 1)[1])
+        self.generate("--check")
+
+    def test_illustrated_page_shares_content(self):
+        landing = self.app / "landing"
+        source = landing / "index.html"
+        updated = source.read_text(encoding="utf-8").replace("Teman kerja", "Teman di kantor").replace("downloads/", "beta/")
+        source.write_text(updated, encoding="utf-8")
+        self.generate()
+        page = (landing / "urban-2d.html").read_text(encoding="utf-8")
+        self.assertIn("Teman di kantor", page)
+        self.assertIn('src="urban-2d.js"', page)
+        self.assertIn('href="urban-2d.css"', page)
+        self.assertIn('src="washol.svg" width="144"', page)
+        self.assertIn('src="washol-white.svg" width="128"', page)
+        self.assertNotRegex(page, r'\.(webp|jpg|png)\b')
+        for pattern in (r'<a [^>]+>', r'<details.*?</details>', r'<option.*?</option>', r'<figure.*?</figure>'):
+            shared = re.findall(pattern, updated, re.S)
+            self.assertTrue(shared, pattern)
+            self.assertEqual(re.findall(pattern, page, re.S), shared)
+        art = landing / "illustrations.html"
+        art.write_text(art.read_text(encoding="utf-8").replace("Lampu kantor", "Lampu gedung"), encoding="utf-8")
+        self.assertIn("urban-2d.html", self.generate("--check", success=False))
+
+    def test_jeda_keeps_copy_and_uses_only_the_quiet_scene(self):
+        landing = self.app / "landing"
+        self.generate()
+        source = (landing / "index.html").read_text(encoding="utf-8")
+        page = (landing / "jeda.html").read_text(encoding="utf-8")
+        self.assertIn('href="jeda.css"', page)
+        self.assertIn('src="jeda.js"', page)
+        self.assertIn('aria-label="Animasi"', page)
+        self.assertEqual(re.findall(r'src="([^"]+\.webp)"', page), ["jeda.webp", "ruang-kerja.webp"])
+        self.assertIn('src="ruang-kerja.webp" alt="" loading="lazy"', page)
+        self.assertIn('class="flyway"', page)
+        self.assertIn('class="bough"', page)
+        self.assertIn('class="shrubs"', page)
+        self.assertNotRegex(page, r'class="(transit|facade|room|hero-backdrop)"')
+        self.assertIn('src="washol.svg" width="144"', page)
+        self.assertIn('src="washol-white.svg" width="128"', page)
+        for pattern in (r'<h1.*?</h1>', r'<p\b.*?</p>', r'<a [^>]+>', r'<figure.*?</figure>', r'<section id="demo".*?</section>'):
+            self.assertEqual(re.findall(pattern, page, re.S), re.findall(pattern, source, re.S))
 
     def test_identity_violations(self):
         self.generate()

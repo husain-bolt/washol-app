@@ -1,0 +1,399 @@
+<!-- Fragmen untuk urban-2d.html dan jeda.html. npm run design menyisipkannya di konten landing/index.html. -->
+<template id="motion">
+    <button class="motion" type="button" hidden aria-label="Animasi" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play" d="M6 3l15 9-15 9z"/>
+      </svg>
+    </button>
+</template>
+
+<template id="scene">
+  <svg class="library" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="panes" patternUnits="userSpaceOnUse" width="21" height="28">
+        <path d="M3 3h13v18H3z" fill="#183e3b" opacity=".48"/>
+        <path d="M3 3h13v3H3z" fill="#163a39" opacity=".45"/>
+        <path d="M3 20h13" stroke="#fff6cf" opacity=".6"/>
+      </pattern>
+      <pattern id="ribbon" patternUnits="userSpaceOnUse" width="14" height="23">
+        <path d="M0 3h14v14H0z" fill="currentColor"/>
+        <path d="M1 2v16h13" fill="none" stroke="#183e3c" opacity=".25" stroke-width="2"/>
+      </pattern>
+      <pattern id="glass" patternUnits="userSpaceOnUse" width="14" height="26">
+        <path d="M1 0v26M0 24h14" stroke="#163d3e" stroke-width="2" opacity=".52"/>
+        <path d="M3 0v26" stroke="#e8f1c6" opacity=".4"/>
+      </pattern>
+      <pattern id="lit" patternUnits="userSpaceOnUse" width="69" height="63">
+        <path fill="#ffdc8c" d="M0 0h8v12H0zm13 0h8v12h-8zm28 21h8v12h-8zm13 0h8v12h-8zM13 42h8v12h-8z"/>
+      </pattern>
+      <linearGradient id="tower" x2="0" y2="1">
+        <stop stop-color="#669f91"/><stop offset="1" stop-color="#214e47"/>
+      </linearGradient>
+      <linearGradient id="dome" x2=".95" y2=".3">
+        <stop stop-color="#fff1a6"/><stop offset=".55" stop-color="#ecac48"/><stop offset="1" stop-color="#c96c36"/>
+      </linearGradient>
+      <g id="cloud">
+        <path fill="currentColor" d="M0 62q1-15 31-15c2-16 18-25 36-20 25-42 85-33 94 9 24-8 41 4 43 15q34-1 40 11z"/>
+        <path d="M23 73h84m15 0h18m28-2h87" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <path id="swift" d="M0 0Q14-2 21 8Q27-3 43-5Q28 1 21 16Q12 4 0 0" fill="currentColor"/>
+      <g id="flock" fill="#214a33">
+        <use href="#swift"/><use href="#swift" transform="translate(48 -21) scale(.66) rotate(12)"/>
+        <use href="#swift" transform="translate(80 12) scale(.46)"/><use href="#swift" transform="translate(28 29) scale(.5) rotate(22)"/>
+      </g>
+      <path id="horizon" d="M-50 780V512H55v-68h54v32h23v-76h42v144h37V423h44v58h37v47h36v-19h32v70h33v-94h12v-15h32v15h13v70h39v52h33v-71h37v-20h17v91h34v-34h14v-28h22v28h15v63h43v-21h40v41h24v-60h35v39h25v-39h16v-18h33v79h24v-58h29v-76h16v-21h22v21h10v79h30v-67h46v-33h36v36h12v56h33v-95h65v-48h36v123h28v-97h52v27h18v-72h42v94h40V362h74v123h71V389h84v391Z"/>
+      <g id="block">
+        <path d="M0 14L40 0h90v398H0z" fill="currentColor"/>
+        <path d="M40 0h90v398H40z" fill="#fdf4c6" opacity=".53"/>
+        <path d="M0 14L40 0v398H0z" fill="#194441" opacity=".26"/>
+        <path d="M4 20l32-11v370H4zm42-9h78v368H46z" fill="url(#panes)"/>
+        <path d="M55 29h12v18H55zm42 113h12v16H97zm-21 29h12v16H76z" fill="#ffdb95"/>
+      </g>
+      <g id="spire">
+        <path d="M23 55V-8" stroke="#305751" stroke-width="3"/>
+        <path fill="#477b72" d="M10 77V39h8V24h10v15h8v38z"/>
+        <path fill="#609587" d="M0 70l60-20 30 16v410H0z"/>
+        <path d="M60 50l30 16v410H60z" fill="#366562"/>
+        <path d="M0 70l60-20 30 16v410H0z" fill="url(#glass)"/>
+        <path d="M0 70l60-20v145L0 321z" fill="#fff7d7" opacity=".27"/>
+        <path d="M4 70l56-20v355" fill="none" stroke="#e5ebbe" stroke-width="4"/>
+      </g>
+      <g id="monas">
+        <path d="M0 247h100v-15l-37-24-5-160 16-8v-6H26v6l16 8-5 160-37 24z" fill="#fdf3cf"/>
+        <path d="M50 41h24l-16 7 5 160 37 24H50z" fill="#86a79a"/>
+        <path d="M0 232h100v10H0zM26 37h48v5H26z" fill="#437367"/>
+        <path d="M40 33C28 20 51 13 47-4c14 6 9 15 15 15 8 13-2 22-2 22Z" fill="#e7a535"/>
+      </g>
+      <g id="minaret">
+        <path fill="#fcdf9e" d="M-12 0h24l5 234h-34z"/>
+        <path fill="#c97748" d="M2 0h10l5 234H2z"/>
+        <path d="M-20 19h40l-8 12h-24zM-20 77h40l-7 10h-26z" fill="#346557"/>
+        <path fill="#386555" d="M-12-2c0-14 9-14 12-31 3 17 12 17 12 31z"/>
+        <path stroke="#31564b" stroke-width="2" d="M0-29v-16"/>
+        <path stroke="#32675a" stroke-width="4" d="M-6 4v10m8-10v10m-8 28v23m8-23v23"/>
+      </g>
+      <path id="archway" d="M0 0v-27q0-14 13-22 13 8 13 22V0z"/>
+      <g id="mosque">
+        <use href="#minaret" x="30" y="43"/><use href="#minaret" x="276" y="15"/>
+        <path d="M45 211v-40c4-32 73-34 105-109 32 75 101 77 105 109v40z" fill="url(#dome)"/>
+        <path d="M150 62c-24 63-70 75-70 118H45c0-56 73-43 105-118" fill="#ffe398"/>
+        <path d="M150 62c13 65 56 68 56 118h49c-1-49-73-50-105-118" fill="#b55935" opacity=".42"/>
+        <path d="M150 46v33" stroke="#825833" stroke-width="3"/>
+        <path d="M157 29a12 12 0 1 0 6 14 11 11 0 0 1-6-14" fill="#bf7932"/>
+        <path d="M-8 199H46v-24h209v24h51v100H-8z" fill="#fff0be"/>
+        <path d="M197 177h58v22h51v100H197z" fill="#e0ac69"/>
+        <path d="M0 195h306v11H0zm36-24h227v10H36z" fill="#25594b"/>
+        <g fill="#457865" transform="translate(8 267)">
+          <use href="#archway"/><use href="#archway" x="36"/><use href="#archway" x="72"/><use href="#archway" x="108"/><use href="#archway" x="144"/><use href="#archway" x="180"/><use href="#archway" x="216"/><use href="#archway" x="252"/>
+        </g>
+      </g>
+      <g id="tree">
+        <path d="M-10 6C-37 24-90 5-75-36c-21-23-6-61 20-59-3-56 79-90 97-27 36-1 43 38 29 60C98-34 83 6 52 5 32 18 7 17-10 6" fill="currentColor"/>
+        <path d="M-76-40q-24-40 23-58c8-62 84-74 95-23q-32-16-35 19-31-9-40 32-30-5-43 30" fill="#d9e884" opacity=".44"/>
+        <path d="M-3 75l-3-109-38-34 38 26 5-80 5 98 42-39L4-13l4 88z" fill="#183f38"/>
+        <path d="M-43-92l11-7m42 28 9-9M49-31l11-12m-110 25 10-7" stroke="#dfe592" opacity=".72" stroke-width="4"/>
+      </g>
+      <g id="grove">
+        <use href="#tree" transform="translate(32 0) scale(.62)"/>
+        <use href="#tree" transform="translate(87 -14) scale(.46)"/>
+        <use href="#tree" transform="translate(163 18) scale(.9)"/>
+        <use href="#tree" transform="translate(225 15) scale(.5)"/>
+      </g>
+      <g id="palm">
+        <path d="M-4 230Q-27 75 0 0q-17 91 12 230" fill="#234739"/>
+        <path d="M0 0Q-49-87-115-20q54-21 98 16Q-91-36-115 46q20-23 30-24l9-14v10l29-9Q-83 31-67 80q27-61 68-74 35 30 29 92Q63 55 29 12l38 28-3-13 14 18 24 18Q80-4 14 0q35-31 92-27Q53-62 7-13q14-39 50-59Q10-70 0 0" fill="currentColor"/>
+        <path d="M-91-30q41-13 77 15M9-8q32-34 70-26" stroke="#90aa69" stroke-width="5" fill="none"/>
+      </g>
+      <g id="car">
+        <path fill="currentColor" d="M1 30V14l13-4L27-6h38l18 15 17 5 2 16z"/>
+        <path d="M20 10l10-12h16v12zm30 0V-2h13l14 12z" fill="#1a4440"/>
+        <path fill="#fdf2bc" d="M90 15h10v6H90z"/>
+        <circle cx="22" cy="30" r="10" fill="#173632"/><circle cx="81" cy="30" r="10" fill="#173632"/>
+        <path stroke="#b4c9ae" stroke-width="7" stroke-linecap="round" d="M22 30h.1M81 30h.1"/>
+      </g>
+      <g id="coach">
+        <rect width="190" height="46" rx="5" fill="#fff3d6"/>
+        <path d="M0 9h190v19H0z" fill="#19504d"/>
+        <path fill="#7faf99" d="M7 12h25v12H7zm29 0h27v12H36zm61 0h25v12H97zm29 0h27v12h-27z"/>
+        <path fill="#173b38" d="M0 42h190v5H0zM8-4h46v4H8zm105 0h40v4h-40z"/>
+        <path d="M0 34h190" stroke="#d75d37" stroke-width="5"/>
+        <path d="M68 6h24v36H68zM159 6h24v36h-24z" fill="#bdd3bf"/>
+        <path d="M71 10h8v16h-8zm10 0h8v16h-8zm81 0h8v16h-8zm10 0h8v16h-8z" fill="#275756"/>
+      </g>
+      <g id="express">
+        <use href="#coach"/><use href="#coach" x="193"/><use href="#coach" x="386"/>
+        <path fill="#fff3d6" d="M575 0h23q10 0 20 12l14 20q5 10-9 11h-48z"/>
+        <path d="M579 9h36l14 19h-50z" fill="#143c3c"/>
+        <path d="M575 34h56" stroke="#d75d37" stroke-width="5"/>
+      </g>
+    </defs>
+  </svg>
+  <div class="stage">
+    <div class="outdoors">
+      <div class="cityscape" aria-hidden="true">
+        <div class="noon"></div>
+        <div class="solar"><i></i></div>
+        <div class="weather">
+          <svg class="clouds" viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <use href="#cloud" transform="translate(74 148) scale(.73)"/><use href="#cloud" transform="translate(282 342) scale(1 .7)"/>
+            <use href="#cloud" transform="translate(1120 238) scale(1.12 .75)"/><use href="#cloud" transform="translate(973 420) scale(.68 .4)"/>
+            <use href="#cloud" transform="translate(-50 385) scale(1.4 .65)"/>
+          </svg>
+          <svg class="birds" viewBox="-4 -32 115 86"><use href="#flock"/></svg>
+        </div>
+        <div class="skyline far">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <use href="#horizon" fill="#bad2bb" transform="translate(-200 20) scale(1.2 1)"/>
+            <use href="#horizon" fill="#91b7a7" transform="translate(1600 173) scale(-1 .83)"/>
+            <use href="#spire" transform="translate(225 412) scale(.75)" opacity=".6"/>
+            <use href="#spire" transform="translate(1291 360) scale(.8)" opacity=".7"/>
+            <use href="#block" transform="translate(940 612) scale(.69 .5)" color="#77a893"/>
+            <use href="#block" transform="translate(477 578) scale(.5 .6)" color="#90b7a0"/>
+            <use href="#block" transform="translate(1045 515) scale(.42 .66)" color="#aec9a0"/>
+            <use href="#monas" transform="translate(349 456) scale(.9)"/>
+            <path d="M0 716q400-124 735-20t865-45v188H0Z" fill="#87a669"/>
+            <g color="#739861">
+              <use href="#grove" x="257" y="719"/><use href="#grove" x="480" y="752"/>
+              <use href="#grove" x="750" y="746"/><use href="#grove" x="911" y="731"/>
+            </g>
+          </svg>
+        </div>
+        <div class="skyline district">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <g class="west">
+              <use href="#block" transform="translate(160 498) scale(1.2 .78)" color="#ce7954"/>
+              <use href="#block" transform="translate(290 604) scale(.8 .67)" color="#507f70"/>
+              <path fill="#175751" d="M34 756V308l56-36 94 20v464z"/>
+              <path d="M90 272l94 20v464H90z" fill="url(#tower)"/>
+              <path d="M90 272l94 20v464H90z" fill="url(#glass)"/>
+              <path fill="#d6e1b8" d="M90 272l94 20v95l-94 119z" opacity=".27"/>
+              <path stroke="#f6dc98" stroke-width="4" fill="none" d="M89 610V272l96 20v325"/>
+              <path d="M0 320l62-34v500H0z" fill="#19413c"/>
+              <path d="M0 320l62-34v500H0z" fill="url(#glass)"/>
+              <path d="M32 802V471l50-18 73 18v331z" fill="#e6a067"/>
+              <path d="M32 802V471l50-18v349z" fill="#a95737"/>
+              <path fill="url(#panes)" d="M37 478h113v270H37z"/>
+              <path d="M70 457v-34m23 34v-62" stroke="#32574b" stroke-width="3"/>
+              <use href="#block" transform="translate(410 632) scale(.7 .34)" color="#ce7954"/>
+            </g>
+            <g class="east">
+              <use href="#block" transform="translate(1244 467) scale(1 .88)" color="#a5a565"/>
+              <use href="#spire" transform="translate(1311 283) scale(1.32 1)"/>
+              <path d="M1410 752V246l61-29 85 46v489z" fill="url(#tower)"/>
+              <path d="M1471 217l85 46v489h-85z" fill="#275753"/>
+              <path d="M1410 246l61-29 85 46v489h-146Z" fill="url(#glass)"/>
+              <path d="M1410 246l61-29v165l-61 89z" fill="#fbf3c0" opacity=".44"/>
+              <path d="M1410 246l61-29 85 46M1410 246v224" stroke="#fff1ad" stroke-width="5" fill="none"/>
+              <path d="M1488 750V386l132-25v390z" fill="#254f46"/>
+              <path d="M1488 750V386l132-25v390z" fill="url(#ribbon)" color="#74a18b"/>
+              <use href="#block" transform="translate(1328 564) scale(1.18 .72)" color="#d98658"/>
+              <use href="#mosque" transform="translate(1086 477) scale(.81)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="skyline grove">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <g color="#396d50">
+              <use href="#grove" x="0" y="703"/><use href="#grove" x="242" y="755"/><use href="#grove" x="449" y="786"/>
+              <use href="#grove" x="865" y="775"/><use href="#grove" x="1086" y="804"/><use href="#grove" x="1320" y="736"/>
+            </g>
+            <use href="#palm" transform="translate(256 577) scale(.65)" color="#295b42"/>
+            <use href="#palm" transform="translate(1385 577) scale(.73)" color="#245c44"/>
+            <path d="M-20 703h1650v185H-20z" fill="#437362"/>
+            <path d="M-20 719h1650v130H-20z" fill="url(#ribbon)" color="#234f43"/>
+          </svg>
+        </div>
+      </div>
+      <div class="facade">
+        <button class="windows" type="button" aria-label="Lampu kantor" aria-pressed="false" disabled></button>
+      </div>
+      <div class="transit">
+        <div class="tracks">
+          <button class="train" type="button" aria-label="Berangkatkan MRT" disabled>
+            <svg viewBox="0 -5 636 55" aria-hidden="true"><use href="#express"/></svg>
+          </button>
+        </div>
+        <div class="street" aria-hidden="true">
+          <svg class="car" viewBox="0 -8 104 49"><use href="#car"/></svg>
+          <svg class="car cab" viewBox="0 -8 104 49"><use href="#car"/></svg>
+          <svg class="commuters" viewBox="0 0 110 80">
+            <g id="worker"><circle cx="15" cy="11" r="7" fill="#a65c3c"/><path d="M8 12q-4-12 7-12 10 1 7 9l-6-2-5 8" fill="#153431"/>
+            <path stroke="#112e2c" stroke-width="6" fill="none" d="M14 38l6 17 9 15M15 38L5 70"/>
+            <path d="M10 17q9-3 12 4l2 22H4z" fill="currentColor"/><path d="M11 22l-3 18" stroke="#713b34" stroke-width="3"/>
+            <rect width="16" height="12" x="1" y="40" rx="2" fill="#63392d"/></g>
+            <use href="#worker" x="45" y="2" color="#ecb751"/>
+          </svg>
+          <i class="traffic"></i>
+        </div>
+      </div>
+      <div class="canopy" aria-hidden="true">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <use href="#palm" transform="translate(32 538) scale(1.32 1.62)" color="#133e33"/>
+          <use href="#tree" transform="translate(1554 762) scale(1.46 1.7)" color="#24543d"/>
+          <use href="#grove" transform="translate(-62 841) scale(1.15 1.24)" color="#21533a"/>
+          <use href="#grove" transform="translate(1430 905) scale(1.2)" color="#153f35"/>
+          <path d="M-20 950V853q133-65 206 0 93-30 167 60H0m1600-33q-118-61-216 0-44-19-110 31h326z" fill="#143e32"/>
+        </svg>
+      </div>
+      <div class="section-wrap hero-intro"><!-- intro -->
+    </div>
+    <div class="room">
+      <div class="view" aria-hidden="true">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <circle fill="#ffdc88" cx="1210" cy="342" r="116"/>
+          <use href="#cloud" x="100" y="202" color="#fff2d3"/>
+          <use href="#horizon" fill="#98aa85"/>
+          <use href="#spire" x="217" y="280"/>
+          <use href="#block" x="24" y="412" color="#cb7854"/>
+          <use href="#mosque" x="1186" y="391"/>
+          <use href="#grove" x="1215" y="716" color="#466c49"/>
+          <use href="#grove" x="75" y="675" color="#557a57"/>
+        </svg>
+      </div>
+      <div class="tabletop" aria-hidden="true"></div>
+      <div class="desk-items">
+        <button type="button" class="lamp" aria-pressed="false" aria-label="Lampu meja" disabled>
+          <svg viewBox="0 0 220 365" aria-hidden="true">
+            <path d="M26 347h109l-11-16H43z" fill="#194136"/>
+            <path d="M77 334L12 113l126-71" stroke="#204739" stroke-width="14" fill="none"/>
+            <circle cx="12" cy="113" r="12" fill="#db834c"/>
+            <circle cx="145" cy="40" r="13" fill="#173f36"/>
+            <circle class="bulb" cx="173" cy="94" r="26" fill="#fae8b1"/>
+            <path d="M105 119Q87 8 201 51l18 9-104 80z" fill="#226450"/>
+            <path d="M105 119l96-68 18 9-104 80z" fill="#143d37"/>
+          </svg>
+        </button>
+        <div class="cup" aria-hidden="true"><i></i></div>
+        <svg class="desk-plant" viewBox="0 0 200 270" aria-hidden="true">
+          <g fill="#235c4a"><path d="M103 193Q-23 183 3 69q95 21 100 124M107 181Q43 58 125 0q36 88-18 181"/>
+          <path d="M112 185Q118 61 195 34q22 128-83 151" fill="#60854a"/>
+          <path d="M19 87l82 102 16-155m-16 155 74-118" stroke="#b5c785" stroke-width="4" fill="none"/></g>
+          <path d="M40 172h130l-20 97H60z" fill="#ca6a40"/><path fill="#ef9863" d="M34 168h142v21H34zM40 189h60v80H60Z"/>
+        </svg>
+      </div>
+      <div class="section-wrap hero-showcase"><!-- product -->
+    </div>
+  </div>
+</template>
+<template id="demo">
+      <div class="time-art" aria-hidden="true">
+        <div class="orb"></div>
+        <svg viewBox="0 0 820 320" preserveAspectRatio="xMidYMax slice">
+          <use href="#cloud" transform="translate(172 70) scale(.5)" color="white" opacity=".6"/>
+          <use href="#horizon" transform="translate(0 -152) scale(.57 .62)" fill="currentColor"/>
+          <use href="#spire" transform="translate(64 23) scale(.66)"/>
+          <use href="#block" transform="translate(144 156) scale(.53)" color="#c58758"/>
+          <use href="#mosque" transform="translate(556 119) scale(.72)"/>
+          <use href="#grove" x="222" y="360" color="#477759"/>
+          <path fill="#294c40" d="M0 283h820v43H0z"/>
+          <path class="night-panes" fill="url(#lit)" d="M66 87h55v171H66zM150 172h57v79h-57z"/>
+        </svg>
+        <svg class="mini-train" viewBox="0 -5 636 55"><use href="#express"/></svg>
+      </div>
+</template>
+<template id="story">
+    <div class="evening" aria-hidden="true">
+      <i></i>
+      <svg viewBox="0 0 800 620" preserveAspectRatio="xMaxYMax meet">
+        <use href="#cloud" x="134" y="194" color="#fbd599"/>
+        <use href="#flock" x="580" y="120" color="#393e36"/>
+        <use href="#horizon" fill="#936c54" transform="translate(0 13) scale(.58 .76)"/>
+        <use href="#spire" transform="translate(672 111) scale(1.24)"/>
+        <use href="#mosque" transform="translate(180 219) scale(1.42)"/>
+        <use href="#grove" transform="translate(30 616) scale(1.25)" color="#325c48"/>
+        <use href="#grove" x="536" y="608" color="#254b3a"/>
+        <use href="#palm" transform="translate(630 396) scale(1.45)" color="#173d31"/>
+      </svg>
+    </div>
+</template>
+<template id="devices">
+      <div class="machine" aria-hidden="true"><div><i></i></div></div>
+</template>
+<template id="night">
+  <div class="nightscape" aria-hidden="true">
+    <i></i>
+    <svg viewBox="0 0 1600 330" preserveAspectRatio="xMidYMax slice">
+      <use href="#horizon" fill="#3f615b" transform="translate(0 -245) scale(1 .78)"/>
+      <use href="#spire" transform="translate(219 2) scale(.63)"/>
+      <use href="#mosque" transform="translate(1190 106) scale(.8)"/>
+      <use href="#block" transform="translate(84 128) scale(.72)" color="#3a615c"/>
+      <use href="#block" transform="translate(1540 25) scale(.85)" color="#284947"/>
+      <path fill="#142f2d" d="M0 198h91v50h143v-63h91v59h101v-73h60v118h133v-28h85v-53h55v75h224v-78h104v70h240v-13h69v-72h84V98h61v232H0z"/>
+      <path fill="url(#lit)" d="M2 209h60v70H2zm247-19h62v84h-62zm184-6h50v68h-50zm563 30h76v76h-76zm488-94h56v148h-56z"/>
+      <use href="#grove" x="280" y="392" color="#142f2d"/><use href="#grove" x="1020" y="391" color="#142f2d"/>
+    </svg>
+  </div>
+</template>
+
+<!-- V4. Leher dan sayap burung tetap tajam saat ukuran halaman berubah. -->
+<template id="jeda">
+  <div class="opening">
+    <div class="afternoon" aria-hidden="true"></div>
+    <div class="landscape" aria-hidden="true">
+      <div class="sun"><i></i></div>
+      <svg class="mist" viewBox="0 0 1000 480" fill="#fff5d6">
+        <path d="M220 355q130-5 185-13c95-14-85-12-74-22 9-8 95-11 216-12-80 3-181 9-147 11 217 15 34 33-12 34Z"/>
+        <path d="M1000 115C877 107 794 99 780 88c-16-13 94-14 113-29 22-17-137-14-175-10 140-1 197 4 93 15-57 6-119 20-47 32 12 2 25 6-23 7l-194 11Z"/>
+        <path opacity=".65" d="M-20 284q44-22 125-16c76 6 78 14 174 16-33 4-218 6-299 0Z"/>
+      </svg>
+      <div class="flyway">
+      <svg class="flight" viewBox="0 0 380 180">
+        <defs>
+          <g id="egret">
+            <path fill="#23403b" d="m30 56 27 6-1 2zM100 60l50 9-45-5 42 11-55-11z"/>
+            <path fill="#e6d9bb" d="M81 65Q98 25 95 8q17 14 6 46l-3 11Z"/>
+            <path fill="#203d39" d="M94 14 93 1l6 12 1-10 3 13 2-7 1 16Z"/>
+            <path fill="#fffdf2" d="M55 62c2-5 11-4 16-1 7 3 11-2 19-4 9-3 19 2 25 8-23 9-36 1-44 0s-11 1-16-3Z"/>
+            <path fill="#fffdf2" d="M79 63Q72 47 61 33L56 5q14 20 26 28l13 27Z"/>
+            <path fill="#1b3936" d="m65 39-7-10 5 2-9-16 6 4L53 2l10 14-2-14 8 18 1-11 5 19 1-7 6 12q-10-2-17 6Z"/>
+            <circle cx="60" cy="61" r="1.5" fill="#172c2b"/>
+          </g>
+        </defs>
+        <use href="#egret" transform="translate(359 45) scale(-.91 .91) rotate(-9)"/>
+        <use href="#egret" transform="translate(177 99) scale(-.62 .62) rotate(-6)"/>
+      </svg>
+      </div>
+      <img class="mosque" src="jeda.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      <div class="shrubs"></div>
+      <svg class="foliage" viewBox="960 260 576 520">
+        <defs>
+          <g id="blade">
+            <path d="M0 0Q-42-26-98 8Q-68 2-43 8Q-19 12 0 0" fill="currentColor"/>
+            <path d="M0 0Q-37-7-98 8Q-68 2-43 8Q-19 12 0 0" fill="#073f39" opacity=".46"/>
+            <path d="M0 0Q-43-7-86 6" stroke="#ffda7a" stroke-width="1.25" fill="none" opacity=".53"/>
+          </g>
+          <g id="sprig">
+            <path fill="none" stroke="#4a4523" stroke-width="3" d="M0 0Q-38 19-103 9"/>
+            <use href="#blade" transform="translate(-15 6) rotate(-70) scale(.87)" color="#567034"/>
+            <use href="#blade" transform="translate(-26 8) rotate(31) scale(.79)" color="#29624b"/>
+            <use href="#blade" transform="translate(-54 11) rotate(-41)" color="#185342"/>
+            <use href="#blade" transform="translate(-68 11) rotate(16) scale(.84)" color="#8b993c"/>
+            <use href="#blade" transform="translate(-89 10) rotate(-14) scale(.91)" color="#486d32"/>
+          </g>
+        </defs>
+        <g class="bough">
+          <path d="M1560 405Q1491 414 1441 490T1342 533Q1408 578 1451 494T1560 425" fill="#353622"/>
+          <g transform="translate(1443 498) rotate(26)"><use class="twig" href="#sprig"/></g>
+          <g transform="translate(1346 535) rotate(-9) scale(.72)"><use class="twig" href="#sprig"/></g>
+          <g transform="translate(1511 430) rotate(-61) scale(.78)"><use class="twig" href="#sprig"/></g>
+        </g>
+        <g transform="translate(1250 597) rotate(-6) scale(.85)"><use class="twig" href="#sprig"/></g>
+        <g transform="translate(1196 642) rotate(-30) scale(.77)"><use class="twig" href="#sprig"/></g>
+        <g transform="translate(1530 359) rotate(-6) scale(.79)"><use class="twig" href="#sprig"/></g>
+      </svg>
+    </div>
+    <div class="section-wrap hero-intro"><!-- intro -->
+    <svg class="silk" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#fff0cb" d="M0 38C370 196 756 26 1184 193L1440 226V230H0Z"/>
+      <path fill="#fcfaf2" d="M0 76C361 241 686 38 1120 190Q1310 254 1440 182V230H0Z"/>
+    </svg>
+  </div>
+  <div class="section-wrap hero-showcase">
+    <div class="aureole" aria-hidden="true"></div><!-- product -->
+</template>
+
+<template id="workspace">
+    <div class="workspace" data-reveal aria-hidden="true">
+      <img src="ruang-kerja.webp" alt="" loading="lazy" width="1200" height="800">
+    </div>
+</template>

@@ -16,6 +16,9 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 
+# Cloudflare Workers
+/.wrangler/
+
 # Konfigurasi dan paket agen lokal
 /.codex/
 /washol-agents-for-orca/

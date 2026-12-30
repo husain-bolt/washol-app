@@ -1,0 +1,16 @@
+.DS_Store
+
+# Variasi untuk peninjauan lokal
+/index.html
+/hero.js
+/illustrations.html
+/urban.*
+/urban-2d.*
+/kota.webp
+/meja.webp
+/potret.webp
+/senja.webp
+/vendor/SplitText.min.js
+
+# Installer lama yang tidak ditawarkan di halaman utama
+/downloads/Washol_0.1.3_x64-setup.exe

@@ -351,6 +351,49 @@ def check_identity(app, tokens, values):
                 raise ValueError(f"{path.name} --{key} harus sesuai color.{token} terang.")
 
 
+def urban_page(app, variant="urban"):
+    """Build each offline urban scene around the same copy, demo and downloads."""
+    page = (app / "landing/index.html").read_text(encoding="utf-8")
+    for source, target in (
+        ("<!doctype html>", "<!doctype html>\n<!-- Sumber konten di index.html. Buat ulang dengan npm run design. -->"),
+        ('<link rel="stylesheet" href="style.css">', f'<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="{variant}.css">'),
+        ('<script defer src="hero.js"></script>', f'<script defer src="{variant}.js"></script>'),
+    ):
+        if page.count(source) != 1:
+            raise ValueError(f"Periksa penanda landing/index.html untuk versi urban: {source}")
+        page = page.replace(source, target)
+    if variant in ("urban-2d", "jeda"):
+        art = (app / "landing/illustrations.html").read_text(encoding="utf-8")
+        parts = dict(re.findall(r'<template id="([a-z-]+)">(.*?)</template>', art, re.S))
+        # Keep the original headings, links and product illustration in one place.
+        before, opening = page.split('  <div class="hero-backdrop"', 1)
+        _, intro = opening.split('  <div class="section-wrap hero-intro">', 1)
+        intro, product = intro.split('  <div class="section-wrap hero-showcase">', 1)
+        product, after = product.split('</section>', 1)
+        scene = parts["scene" if variant == "urban-2d" else "jeda"]
+        scene = scene.replace("<!-- intro -->", intro).replace("<!-- product -->", product)
+        page = before + scene + "</section>" + after
+        page = page.replace('src="washol-white.svg"', 'src="washol.svg"', 1)
+        page = page.replace('src="washol.svg" width="128"', 'src="washol-white.svg" width="128"')
+        page = page.replace("</nav>", "</nav>" + parts["motion"], 1)
+    if variant == "jeda":
+        marker = '<div class="story-image" aria-hidden="true"></div>\n  <div class="section-wrap story-grid">'
+        if marker not in page:
+            raise ValueError("Periksa penanda cerita di landing/index.html")
+        page = page.replace(marker, '<div class="section-wrap story-grid">' + parts["workspace"], 1)
+    if variant == "urban-2d":
+        for marker, slot in (
+            ('<div class="feature-copy">', 'demo'),
+            ('<div class="story-image" aria-hidden="true"></div>', 'story'),
+            ('<article class="platform-option" data-reveal>', 'devices'),
+            ('<footer class="site-footer">', 'night'),
+        ):
+            if marker not in page:
+                raise ValueError(f"Penanda ilustrasi tidak ditemukan: {marker}")
+            page = page.replace(marker, marker + parts[slot])
+    return page
+
+
 def build():
     markdown = (HERE / "MASTER.md").read_text(encoding="utf-8")
     template = (HERE / "preview.template.html").read_text(encoding="utf-8")
@@ -397,6 +440,9 @@ def build():
 
     return {
         **dict(logos(app, tokens["wordmark"])),
+        app / "landing/urban.html": urban_page(app),
+        app / "landing/urban-2d.html": urban_page(app, "urban-2d"),
+        app / "landing/jeda.html": urban_page(app, "jeda"),
         HERE / "preview.html": preview,
         app / "src/tokens.css": "/* Dibuat dari MASTER.md dengan build-preview.py. */\n" + theme + "\n",
         app / "src-tauri/src/tokens.h": render_header(tokens, values),

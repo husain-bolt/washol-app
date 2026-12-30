@@ -1,8 +1,8 @@
 // Contoh hasil Place::day di Washol, termasuk Subuh hari berikutnya.
 const examples = {
-  Jakarta: ['19 Februari 2026', 'WIB', '04:42','12:09','15:20','18:18','19:28','04:42'],
-  Makassar: ['21 Desember 2026', 'WITA', '04:25','12:03','15:30','18:16','19:31','04:26'],
-  Jayapura: ['21 Desember 2026', 'WIT', '04:05','11:37','15:04','17:46','19:01','04:06']
+  Jakarta: ['19 Februari 2026', 'WIB', '04:42','12:10','15:20','18:18','19:28','04:42'],
+  Makassar: ['21 Desember 2026', 'WITA', '04:25','12:04','15:30','18:16','19:31','04:25'],
+  Jayapura: ['21 Desember 2026', 'WIT', '04:05','11:39','15:04','17:46','19:01','04:05']
 }
 const names = ['Subuh','Zuhur','Asar','Magrib','Isya','Subuh besok']
 const byId = id => document.getElementById(id)
