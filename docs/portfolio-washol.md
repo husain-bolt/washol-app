@@ -10,7 +10,7 @@ Washol shows a live countdown in the Mac menu bar and above the Windows taskbar.
 | **Users** | Indonesian-speaking Muslims who spend long hours at a laptop |
 | **Platform** | macOS 14+ on Apple Silicon, Windows 11 x64, in Indonesian |
 | **Stack** | Tauri 2, Rust, React 19, TypeScript, native AppKit (Mac) and Win32 (Windows), GSAP for the landing page |
-| **Status** | In beta. Version 0.1.5 on Mac and Windows. No public launch or user research yet |
+| **Status** | [Public beta site](https://washol.syarifhusaina.workers.dev/) with version 0.1.5 for Mac and Windows. User research is pending |
 
 ## Highlights
 
@@ -19,8 +19,8 @@ Washol shows a live countdown in the Mac menu bar and above the Windows taskbar.
 - **Accuracy measured in the open:** 915 prayer times compared with a published timetable. The gaps are documented, and
   the landing page mentions the largest one.
 - **Useful without location access:** people can choose from 25 cities across Indonesia's three time zones.
-- **Checked on every build:** the build stops if the logo, colours or contrast drift from the design system. Another 38
-  automated tests cover schedules, installation and design rules.
+- **Checked on every build:** the build stops if the logo, colours or contrast drift from the design system.
+  [36 automated tests](pengembangan.md#versi-jeda) cover schedules, installation and design rules.
 
 ## The problem
 
@@ -37,7 +37,7 @@ good moment to stop.
 
 1. **Help people prepare.** The time left matters more than the clock time.
 2. **Leave the decision to the person.** Washol informs. It never scores, ranks or shames anyone's worship.
-3. **Be open about the schedule.** Always show the city, and label an estimate as an estimate.
+3. **Be open about the schedule.** Always show the city, and explain why a local mosque may differ.
 4. **Show nothing rather than something wrong.** An expired time is hidden until the app can refresh it.
 
 ## Key decisions
@@ -85,22 +85,23 @@ minutes early.
 **What it showed.** The obvious fix was wrong. Adding five minutes to Maghrib in Bandung would have made 40 of 59 days a
 minute late.
 
-**Outcome.** I stopped tuning the formula and set a different direction: use the times published by Indonesia's Ministry
-of Religious Affairs, matched by region and date.
+**Outcome.** I paused the formula and planned to use the times published by Indonesia's Ministry
+of Religious Affairs, matched by region and date. While that access was pending, I compared the estimate with 6,460
+published times on 26 December. The causes became clear: a three-minute margin for Dhuhr, a lower horizon for highland
+cities and different city coordinates. The corrected formula matches 98.6% of those times exactly. The rest are one
+minute off.
 
-### 4. Being honest while the official data is pending
+### 4. Dropping a dependency once the evidence was in
 
-**Insight.** People plan worship around these times. A confident wrong answer costs more trust than a clear label.
+**Insight.** The plan was to ship official times and mark every calculated time as "Perkiraan" (estimate) until access
+was approved. After the correction, the calculated times were never more than a minute off in the comparison.
 
-**Decision.** The app is ready to use official times, but access to the data still needs approval. Until then, every time
-is marked "Perkiraan" (estimate). The two sources are never mixed within a day, and an unclear location such as
-"Bandung", which can mean the city or the regency, falls back to the estimate.
+**Decision.** Keep one schedule, calculated on the computer, and remove the official data import and the estimate label.
 
-**Trade-off.** Official times will ship inside the app. They work offline and keep the access key off people's
-computers, but new data needs a new version.
+**Trade-off.** The app works offline with no access key or monthly data. In return, a one-minute difference can remain,
+and Maghrib can show about four minutes early in highland areas that have not been checked. The FAQ says so.
 
-**Outcome.** The import, region matching and day changes are built and tested with sample data. The current beta still
-uses estimates.
+**Outcome.** One schedule engine now serves every region, with 48 published samples guarding it in the tests.
 
 ### 5. Finding a voice that does not preach
 
@@ -138,7 +139,7 @@ at 4.5:1 in light and dark themes.
 - **Test what people will install.** The Windows checks moved to a freshly installed copy, so they cover the real app.
 - **Saying what is missing is part of the product.** Clear limits make the rest easier to believe.
 
-**Next:** approval for the official schedule data, tests on a physical Windows 11 computer, Apple notarisation, and a
+**Next:** highland areas beyond the 12 already checked, tests on a physical Windows 11 computer, Apple notarisation, and a
 first round with five target users. A Quran reader with Indonesian translation is the longer-term idea.
 
 ## Product history
@@ -181,7 +182,7 @@ Every release or milestone, with the problem it solved or the value it added.
 | 22–23 Dec | Support for official times and "Perkiraan" labels | Prepares for official data and makes estimates obvious |
 | 23 Dec | Windows checks on a fresh installation | Tests the app people will install |
 
-### 4. A front door and a beta (22–26 December)
+### 4. A front door and a beta (22–30 December)
 
 | Date | Release | Problem solved or value added |
 | --- | --- | --- |
@@ -194,3 +195,13 @@ Every release or milestone, with the problem it solved or the value it added.
 | 26 Dec | Visual identity manual and new wordmark, Mac beta 0.1.5 | Keeps the logo consistent everywhere |
 | 26 Dec | Windows beta 0.1.5 | Brings both platforms to the same version |
 | 26 Dec | Shared rules for all AI agents, automatic design checks | Catches brand and contrast mistakes before release |
+| 26 Dec | [Urban landing page](../landing/urban.html) | Shows office workers where to find the countdown while they work and lets them try the same demo as the original page |
+| 26 Dec | Schedule estimate aligned with the official Ministry of Religious Affairs times | Closes the Maghrib gap of up to five minutes in Bandung and Bogor, and the one-minute gap at Dhuhr |
+| 26 Dec | One schedule calculated on the computer, without the estimate label | Makes the panel simpler and removes the wait for official data access |
+| 26 Dec | [Illustrated city landing page](../landing/urban-2d.html) | Lets office workers explore the countdown through a drawn city scene, pause the animation or go straight to the demo |
+| 27 Dec | [Jeda landing page](../landing/jeda.html) | Simplifies the busy city scene and lets visitors scroll directly to the countdown without a zoom through an office window |
+| 27 Dec | [Jeda navigation and demo](../landing/jeda.html#demo) | Gives the interactive demo its own background so visitors can tell it apart from the Mac preview. Links scroll to the demo and downloads and respect reduced motion. |
+| 27 Dec | [Jeda foliage](../landing/jeda.html) | Blends light and shade across the grass and shrubs so the foreground feels alive while the plants stay rooted. |
+| 29 Dec | [Jeda public beta site](https://washol.syarifhusaina.workers.dev/) on Cloudflare Workers | Gives people one link to try the demo and download the Mac or Windows beta |
+| 29 Dec | [Jeda workspace illustration](https://washol.syarifhusaina.workers.dev/#cerita) | Turns the laptop screen and keyboard toward the reader so the desk looks ready to use. |
+| 30 Dec | [GitHub integration for the beta site](https://github.com/husain-bolt/washol-app/tree/main/landing) | Cloudflare now watches the landing page and Worker configuration on main so site releases can use the code in GitHub. |

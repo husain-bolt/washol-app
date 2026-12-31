@@ -13,7 +13,7 @@ Aplikasi menu bar untuk Mac Apple Silicon dengan macOS 14 atau lebih baru. Aplik
 
 Panel mengikuti tema Mac. Gunakan ⌘+ dan ⌘− untuk mengatur ukuran teks antara 100% dan 200%. Tekan ⌘0 untuk kembali ke ukuran awal. Gulir untuk melihat kontrol yang berada di bawah layar.
 
-Saat data SIHAT belum tersedia, Washol menandai [hasil hitungan lokal](../src-tauri/src/schedule.rs) dengan “Perkiraan” di panel dan pengingat. Waktu bisa berbeda dari masjid setempat. Pengingat memakai antrean macOS hingga 12 hari termasuk hari ini. Mode Fokus dan tidur perangkat dapat memengaruhi pengiriman. Bila dialog izin menutup panel, buka kembali dari menu bar.
+Washol [menghitung jadwal di perangkat](../src-tauri/src/schedule.rs). Waktu bisa berbeda dari masjid setempat. Pengingat memakai antrean macOS hingga 12 hari termasuk hari ini. Mode Fokus dan tidur perangkat dapat memengaruhi pengiriman. Bila dialog izin menutup panel, buka kembali dari menu bar.
 
 Pilihan terakhir, termasuk koordinat dan zona waktu, disimpan di `~/Library/Application Support/id.imangainer.washol.tauri/settings.json`. Memilih kota manual mengganti lokasi terakhir di berkas ini.
 
@@ -58,28 +58,9 @@ Untuk membuat paket saja, jalankan `npm run mac` atau `npm run mac:local`. Uji i
 | Washol sudah terpasang di /Applications | Varian dipasang ulang atau diganti | Paket diganti di lokasi yang sama. |
 | Washol masih aktif, identitas paket berbeda, atau ada dua instalasi | Pembaruan dimulai | Pemasang berhenti sebelum mengganti paket. |
 
-### Jadwal SIHAT offline
+### Perhitungan jadwal
 
-Selama menunggu persetujuan, `src-tauri/data/sihat.json` berisi `{}`. Jalankan `python3 -B scripts/test_sync_sihat.py` dan `cargo test --locked --manifest-path src-tauri/Cargo.toml` untuk menguji impor, pemilihan wilayah, dan pergantian tanggal secara lokal. Data contoh tetap terpisah dari paket aplikasi.
-
-Setelah [akses disetujui](https://sihat.kemenag.go.id/pengembang), gunakan data sesuai cakupan izin, termasuk distribusi offline. Sediakan token pribadi lewat variabel lingkungan `SIHAT_TOKEN` hanya pada proses sinkronisasi. Hindari memasukkan token ke repositori, aplikasi atau log. Lihat [dokumentasi API SIHAT](https://sihat.kemenag.go.id/pengembang/dokumentasi).
-
-```sh
-python3 scripts/sync_sihat.py --list
-python3 scripts/sync_sihat.py --kode 3171 --bulan 2026-12
-```
-
-Contoh menggunakan Kota Administrasi Jakarta Pusat. Ambil kode dari daftar wilayah yang diizinkan. Daftar disimpan di `src-tauri/target/` selama bulan berjalan. Ulangi untuk setiap wilayah dan bulan yang akan didukung. Sertakan bulan berikutnya agar Subuh besok dan pengingat hingga 11 hari ke depan tetap tercakup.
-
-Untuk impor tanpa jaringan, gunakan dua respons JSON asli yang tepercaya dari endpoint `wilayah/kabupaten` dan `jadwal-salat/bulanan`. Validasi format dan kecocokan kode tidak membuktikan asal berkas.
-
-```sh
-python3 scripts/sync_sihat.py --kode 3171 --bulan 2026-12 --wilayah wilayah.json --file bulanan.json
-```
-
-Skrip memeriksa pasangan kode dan nama, bulan, zona, serta urutan lima waktu. Baris dengan waktu yang hilang atau rusak dilewati. Jadwal valid yang tersimpan tetap dipakai. Tanggal ganda atau di luar bulan permintaan membatalkan impor. Periksa jumlah hari yang diperbarui, lalu jalankan ulang tes dan bangun ulang aplikasi. Paket tertanam saat kompilasi. Aplikasi yang sudah terpasang tidak mengambil pembaruan dari API.
-
-Sebelum rilis, cocokkan kelima jam pada panel dan pengingat dengan sumber asli untuk wilayah dan tanggal setempat yang sama. Target selisih nol menit. Periksa juga pergantian sumber setelah Isya sesuai [keputusan jadwal](adr/0001-jadwal-kemenag.md).
+Semua jadwal dihitung di [schedule.rs](../src-tauri/src/schedule.rs). Aplikasi tidak memuat data SIHAT, sesuai [keputusan jadwal](adr/0001-jadwal-kemenag.md). Sebelum rilis, bandingkan beberapa kota dengan [halaman SIHAT](https://sihat.kemenag.go.id/jadwal-salat). Tambahkan sampel ke [CSV pengujian](../src-tauri/tests/jadwal.csv) bila ada selisih, lalu tambahkan wilayah dataran tinggi yang terbukti ke `HIGHLANDS`.
 
 ### Migrasi Mac dari versi Swift
 
@@ -136,7 +117,7 @@ Dengan toolchain Windows x64 dan konfigurasi Cargo standar, installer `*-setup.e
 
 ### Lokasi dan hitung mundur di Windows 11
 
-Klik nama kota dan pilih **Gunakan lokasi laptop**. Mode otomatis Windows memakai perkiraan dari koordinat dan zona waktu laptop karena nama kabupaten/kota belum teridentifikasi. Untuk menggunakan jadwal SIHAT yang sudah dikemas, pilih kota secara manual. Periksa zona waktu di **Pengaturan → Waktu & bahasa → Tanggal & waktu** saat bepergian. Pilihan kota manual memakai zona kota dan menghentikan pembaruan lokasi.
+Klik nama kota dan pilih **Gunakan lokasi laptop**. Mode otomatis Windows menghitung dari koordinat dan zona waktu laptop karena nama kabupaten/kota belum teridentifikasi. Koreksi Magrib dataran tinggi juga belum berlaku di mode ini, jadi pilih kota secara manual bila tersedia. Periksa zona waktu di **Pengaturan → Waktu & bahasa → Tanggal & waktu** saat bepergian. Pilihan kota manual memakai zona kota dan menghentikan pembaruan lokasi.
 
 - **Given** izin lokasi tersedia, **When** pengguna memilih lokasi laptop, **Then** panel menampilkan mode otomatis, zona waktu Windows, dan jadwal untuk koordinat laptop. Buka ulang Washol untuk memeriksa pilihan tersimpan.
 - **Given** akses lokasi ditolak, **When** pengguna meminta lokasi, **Then** jadwal sebelumnya tetap tersedia, pengguna bisa membuka pengaturan lokasi Windows atau memilih kota manual.
@@ -171,7 +152,24 @@ Halaman pengenalan di [landing](../landing/index.html) memakai prinsip dan token
 
 ## Landing page
 
-Buka [landing/index.html](../landing/index.html) langsung di browser untuk meninjau halaman. Gambar dan GSAP dimuat dari folder landing. Adegan pembuka GSAP dipisahkan dari simulasi jadwal, yang memakai data contoh dan dapat berjalan saat GSAP tidak termuat.
+Buka [landing/jeda.html](../landing/jeda.html) langsung di browser untuk meninjau versi publik. Gambar dan GSAP dimuat dari folder landing. Adegan pembuka GSAP dipisahkan dari simulasi jadwal, yang memakai data contoh dan dapat berjalan saat GSAP tidak termuat.
+
+### Hosting beta di Cloudflare Workers
+
+Worker `washol` menyajikan folder `landing/` sebagai aset statis pada paket Free. [Buka situs beta](https://washol.syarifhusaina.workers.dev/). Aturan [`_redirects`](../landing/_redirects) menyajikan Jeda langsung di `/`. [`.assetsignore`](../landing/.assetsignore) mengecualikan variasi desain untuk peninjauan lokal dan installer lama. Setiap berkas yang diterbitkan harus memenuhi [batas 25 MiB](https://developers.cloudflare.com/workers/platform/limits/#static-assets).
+
+Pratinjau dari direktori utama proyek dengan `npx wrangler dev`. Jika sumber halaman berubah, jalankan `npm run design` dan sertakan hasil turunannya dalam commit. Periksa dengan `npm run design:check` sebelum push.
+
+Untuk rilis, push atau gabungkan perubahan ke `main` di [husain-bolt/washol-app](https://github.com/husain-bolt/washol-app). Worker `washol` terhubung ke [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Di **Settings → Builds**, direktori kerja adalah `/` dan **Build watch paths** mencakup `landing/*` serta `wrangler.jsonc`. Build pratinjau untuk branch lain dinonaktifkan. Cloudflare menjalankan `npm run design:check` lalu `npx wrangler deploy` dari checkout GitHub. Periksa commit dan status di **Deployments**, lalu buka situs beta. Deploy Wrangler dari laptop melewati alur ini.
+
+| Given | When | Then |
+| --- | --- | --- |
+| Worker sudah diterbitkan | Pengunjung membuka `/` | Jeda, logo, gambar, dan simulasi termuat melalui HTTPS di URL utama. |
+| Pengunjung memakai tautan `/index.html`, `/jeda.html` atau `/jeda` | Worker menerima permintaan | Browser membuka Jeda di `/`. |
+| Pengunjung membuka bagian unduhan | Memilih macOS atau Windows | Tautan mengunduh installer yang tercantum untuk platform tersebut. |
+| Pengunjung membuka URL prototipe atau berkas yang hilang | Worker menerima permintaan | Worker mengembalikan 404. |
+
+### Sumber konten bersama dan versi alam
 
 Untuk menampilkan fitur baru, tambahkan bagian di dalam `.features` menggunakan `.section-wrap.feature`. Beri setiap bagian ID, judul yang terhubung lewat `aria-labelledby`, `.feature-copy` untuk penjelasan, dan `.feature-visual` bila ada visual atau demo. Pakai `data-reveal` untuk animasi masuk bila sesuai. Tautan yang sudah dipakai pengunjung, seperti `#demo`, tetap menunjuk ke bagian asalnya.
 
@@ -183,6 +181,76 @@ Untuk menampilkan fitur baru, tambahkan bagian di dalam `.features` menggunakan 
 | Pengunjung mengikuti tautan `#demo` atau menavigasi dengan keyboard | Mencapai simulasi | Judul dan kontrol bisa langsung dilihat dan digunakan. |
 | Halaman dibuka langsung dari berkas | GSAP gagal dimuat | Isi dan tautan tetap terlihat, dan demo tetap berjalan selama skrip demo termuat. |
 | Fitur baru siap ditampilkan | Pengembang menambahkannya di `.features` | Fitur mendapat judul dan tautannya sendiri tanpa mengedit timeline pembuka. |
+
+### Versi urban
+
+Pada 26 Desember 2026 pemilik memilih adegan kerja dari sudut pandang karyawan kota. Tujuannya agar orang yang sedang fokus bekerja mengenali kesempatan bersiap salat saat melihat sisa waktu di layar. Nama internal konsep ini adalah *A Moment in the City*.
+
+Pertahankan [halaman alam](../landing/index.html) sebagai pembanding. Jalankan `npm run design` setelah mengubah konten, tautan unduhan atau versi beta di `landing/index.html`. Generator membuat [halaman urban](../landing/urban.html) dengan isi yang sama dan mengganti pemuatan adegan pembuka. `npm run design:check` mendeteksi hasil yang tertinggal. Cara ini menjaga kedua halaman bisa dibuka langsung tanpa server, dengan konsekuensi satu salinan HTML tambahan di repositori.
+
+Atur komposisi di `landing/urban.css` dan perilaku GSAP di `landing/urban.js`. Foto ilustratif Jakarta dibuat dengan alat imagegen bawaan dan disimpan sebagai WebP. Gunakan `kota.webp` atau `potret.webp` sebagai latar, `meja.webp` sebagai lapisan depan transparan, dan `senja.webp` untuk wallpaper serta cerita. Cahaya emas dan abu-abu gedung hanya berlaku di foto. Logo dan warna antarmuka mengikuti GSM.
+
+| Given | When | Then |
+| --- | --- | --- |
+| Pengunjung baru | Melihat layar pertama selama lima detik | Dapat menyebut fungsi hitung mundur salat di laptop. Uji dengan calon pengguna. |
+| Desktop | Menggulir maju dan mundur | Cahaya, posisi meja, fokus indikator Asar dan panel mengikuti guliran tanpa mengunci navigasi. Target gerak mendekati 60 fps. |
+| Ponsel 320 px atau teks 200% | Membaca halaman dan membuka FAQ | Tidak ada gulir mendatar. Judul, jam, dan jawaban tetap terbaca. |
+| Pengunjung menekan Tab atau memilih tautan langsung | Membuka demo atau unduhan | Fokus terlihat. Kontrol simulasi dan tautan kedua installer dapat dijangkau. |
+| Reduce Motion aktif atau GSAP tidak tersedia | Memilih Jayapura lalu menggeser jam ke 23:59 | Panel ilustrasi tetap terlihat. Demo menunjukkan WIT dan Subuh besok pukul 04:05 sesuai data contoh di `landing/demo.js`. |
+
+**Verifikasi lokal pada 26 Desember 2026.** Chrome headless di macOS membuka berkas langsung. Pada 16 ukuran dari 320 hingga 1920 px, pemeriksaan tata letak dengan Reduce Motion dan ukuran teks 100% serta 200% tidak menemukan gulir mendatar. Navigasi keyboard, simulasi Jayapura, tujuan tautan unduhan dan FAQ lolos dalam mode normal, Reduce Motion serta saat pustaka GSAP diblokir.
+
+Pada lebar 320, 390, 768, 1024 dan 1440 px, sampel kontras paragraf pembuka mencapai sedikitnya 7,02:1 dan paragraf cerita 6,60:1. Pengukuran membandingkan warna teks dengan piksel latar pada posisi huruf setelah teks disembunyikan. Pada 1440 × 900 px, 100 interval `requestAnimationFrame` selama simulasi gulir rata-rata mendekati 60 Hz. Hasil ini belum mencakup perangkat seluler fisik, Safari, VoiceOver atau uji pemahaman lima detik.
+
+### Versi urban 2D
+
+[Kota yang Ingat Waktu](../landing/urban-2d.html) memperlihatkan momen ketika pekerja kota perlu berhenti sejenak. Pengunjung dapat mengikuti perjalanan dari jalan raya ke hitung mundur Asar di laptop, langsung mencoba demo, atau mengunduh beta. Versi ini memakai ilustrasi SVG dan CSS agar tiap objek dapat bergerak sendiri tanpa memuat foto. Halaman alam, versi foto, dan ilustrasi kota tersedia untuk peninjauan lokal.
+
+Ubah konten bersama di `landing/index.html`, gambar di `landing/illustrations.html`, tata letak di `landing/urban-2d.css` dan gerak di `landing/urban-2d.js`. Jalankan `npm run design`. Generator menyisipkan fragmen gambar dan memakai kembali panel, demo, FAQ serta tautan installer. Tes desain memeriksa kesamaan konten dan mendeteksi ilustrasi yang belum dibuat ulang.
+
+GSAP dan ScrollTrigger dimuat dari `landing/vendor/`. Guliran desktop mengubah skala, posisi dan opasitas lapisan. Pada layar sempit atau pendek, ruang kerja mengikuti kota dalam alur halaman biasa. Satu pembaruan per bingkai memakai posisi penunjuk terakhir. Pengamat visibilitas menjeda animasi berulang di luar layar. Sakelar animasi menyimpan pilihan di `washol.urban2d.motion` bila penyimpanan tersedia.
+
+| Given | When | Then |
+| --- | --- | --- |
+| Desktop dengan animasi aktif | Gulir maju dan balik sambil menggerakkan kursor | Kota mendekat, panel Asar terbuka, lalu kota kembali. Target 60 fps. Tab melewati kontrol yang sudah keluar layar. |
+| Ponsel dengan layar sentuh | Ketuk jendela lalu pilih “Lihat cara kerjanya” | Lampu berubah dan tautan menuju demo. Tidak ada kursor tambahan. |
+| Demo tiga kota | Ubah jam dari siang ke malam | Langit kecil mengikuti jam demo. Guliran halaman tidak mengubah jadwal. |
+| Pengunjung sedang membaca demo | Matikan animasi, lalu muat ulang | Demo tetap di tempat saat gerak dimatikan. Preferensi tersimpan dan panel tampil terbuka. |
+| Reduce Motion atau GSAP diblokir | Buka halaman dan gunakan keyboard | Kota dan meja tersusun vertikal. Demo, kedua unduhan dan FAQ tetap tersedia. |
+
+**Verifikasi lokal pada 26 Desember 2026.** Chrome headless memuat 10 berkas lokal dengan total sekitar 214 kB sebelum kompresi, termasuk GSAP dan ScrollTrigger. Tidak ada permintaan foto. Uji tata letak mencakup 16 ukuran dari 320 hingga 1920 px dengan teks 100% dan 200%. Pada lima lebar sampel, rasio kontras terendah untuk judul pembuka 5,34:1, paragraf pembuka 7,99:1 dan paragraf cerita 7,60:1. Navigasi keyboard, ketukan pada simulasi ponsel, penyimpanan pilihan gerak dan demo Jayapura diperiksa di Chrome.
+
+Untuk mengukur kelancaran, buka ulang halaman pada setiap ukuran. Setelah animasi pembuka, gulir sepanjang hero dalam 240 interval `requestAnimationFrame` dan kirim satu gerakan penunjuk per bingkai. Pada pengukuran akhir, rata-rata 60 Hz di 1366 × 768 px dengan CPU normal maupun diperlambat 4×, serta 390 × 844 px dengan CPU diperlambat 4×. Persentil ke-95 interval paling tinggi 16,8 ms. Pengukuran ini mencatat jadwal panggilan browser. Jumlah bingkai yang benar-benar tampil di perangkat fisik, Safari dan VoiceOver belum diuji.
+
+Sebanyak 35 tes otomatis lulus pada revisi ini. Rinciannya 14 dari Cargo, 8 dari `design-system/washol/test_design.py`, 7 dari `scripts/test_install_mac.py` dan 6 dari `scripts/test_sync_sihat.py`.
+
+### Versi Jeda
+
+Pada 27 Desember 2026 pemilik menilai adegan kota V3 terlalu ramai dan perjalanan melalui jendela terasa kaku. [Jeda](../landing/jeda.html) mempertahankan isi halaman dan interaksi kursor. Pemilik memilih ilustrasi tanpa manusia. Guliran bebas membawa pembaca dari siluet masjid ke panel Asar melalui perubahan cahaya dan kurva krem. Pilihan ini menghilangkan kebutuhan untuk menyelaraskan dua sudut pandang bangunan.
+
+Ubah fragmen `jeda` dan `workspace` di `landing/illustrations.html`, gaya di `landing/jeda.css` dan gerak di `landing/jeda.js`. Jalankan `npm run design` setelah mengubah fragmen atau konten bersama di `landing/index.html`.
+
+Pemilik meminta pembeda antara ilustrasi Mac dan simulasi serta gerakan yang lebih alami. Latar Mac tetap krem. Bidang sage menandai demo yang bisa dicoba. Untuk cerita, ruang kerja kosong memperlihatkan tempat seseorang mengambil jeda. Gambar `landing/ruang-kerja.webp` dibuat dengan Imagegen bawaan memakai `landing/jeda.webp` sebagai acuan. Jendela menghadap ke masjid yang sama. Gambar dimuat saat mendekati layar.
+
+Fungsi [`swapLetters()`](../landing/jeda.js#L19) menerapkan interaksi Random Letter Swap pada navigasi. GSAP lokal menggerakkan dua lapis huruf dengan jeda 25 ms dalam urutan acak dan durasi 600 ms per huruf. Tautan tetap memakai hash dan perilaku gulir bawaan browser. Sakelar animasi mengendalikan gulir halus, efek huruf dan gerak dekoratif. Jeda gerak berulang saat pembuka tidak terlihat atau tab tersembunyi.
+
+| Given | When | Then |
+| --- | --- | --- |
+| Pembaca membuka Jeda | Menggerakkan penunjuk lalu menggulir | Latar bergerak lembut tanpa menahan guliran. Judul dan tombol tetap terbaca. |
+| Panel Asar mulai terbuka | Pembaca berhenti menggulir | Panel menyelesaikan animasinya dan angka tetap jelas. |
+| Animasi mati atau GSAP diblokir | Pembaca memilih Jayapura dan mengatur 23:59 WIT | Panel terbuka dan demo menunjukkan Subuh besok pukul 04:05. |
+| Ponsel dengan layar sentuh | Pembaca mengetuk “Lihat cara kerjanya” | Tautan langsung menuju simulasi tanpa menampilkan pengikut kursor. |
+| Animasi aktif | Gunakan Tab atau arahkan kursor ke navigasi | Huruf berganti tanpa mengubah nama aksesibel. “Cara kerja” dan “Unduh beta” bergulir halus ke tujuan masing-masing. |
+| Pembuka terlihat | Gerakkan kursor ke kiri selama satu siklus | Burung tetap ke kanan dan kembali dari kiri. Ranting berayun ringan dan tekstur semak berganti tanpa menggeser rumpun. |
+| Layar menyempit | Baca dari ilustrasi Mac hingga unduhan | Simulasi memiliki latar berbeda. Gambar meja berada di bawah teks cerita. Kedua kartu unduhan memakai warna yang sama. |
+
+Untuk efek dissolve, `paintShrubs()` menggambar empat tekstur sekali saat animasi diaktifkan. Posisi rumpun mengikuti koordinat ilustrasi 1536 × 1024. GSAP mengubah opasitas tiap lapisan dengan selisih seperempat siklus selama 2,7 detik. Saat gerak dimatikan, halaman melepas lapisan dan menampilkan ilustrasi asli.
+
+**Verifikasi lokal pada 27 Desember 2026.** Pada 1440 × 900 px Chrome headless memuat 11 berkas lokal sekitar 391 kB sebelum kompresi. Ilustrasi ruang kerja menambah sekitar 114 kB saat dimuat. Pemeriksaan reflow meliputi 16 ukuran dari 320 sampai 1920 px dengan teks 100% dan 200%. Pada lima lebar sampel, rasio kontras terendah untuk judul pembuka 6,06:1, paragraf pembuka 7,38:1 dan paragraf cerita 10,33:1.
+
+Dengan metode 240 interval yang sama seperti pengukuran V3, Chrome mencatat 59,8 Hz pada 1366 × 768 px. Saat CPU diperlambat 4×, hasilnya 60 Hz pada 1366 × 768 px dan 59,8 Hz pada 390 × 844 px. Persentil ke-95 mencapai 16,8 ms. Interval terlama mencapai 33,4 ms. Ini pengukuran panggilan browser di Mac. Kelancaran pada ponsel fisik, Safari dan VoiceOver belum diperiksa.
+
+Sebanyak 36 tes otomatis lulus, terdiri dari 14 tes Rust, 9 tes desain, 7 tes instalasi Mac dan 6 tes sinkronisasi jadwal.
 
 ## Kriteria penerimaan
 
